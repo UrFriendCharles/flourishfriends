@@ -1,11 +1,34 @@
 import { createBoardGame, moveBoardGame, projectBoardGame, randomBoardIdentities } from '../src/gameNight/boards';
 import type { BoardGame, BoardState, BoardAction, Seat } from '../src/gameNight/boards';
-import { createParty, actParty, projectParty, expireParty } from '../src/gameNight/party';
+import { createParty, actParty, projectParty, expireParty, validatePartyContent } from '../src/gameNight/party';
 import type { PartyGame, PartyState, PartyAction } from '../src/gameNight/party';
 import { createCards, actCards, projectCards } from '../src/gameNight/cards';
 import type { CardGame, CardState, CardAction } from '../src/gameNight/cards';
 const boards = new Set(['tic-tac-toe','ultimate-tic-tac-toe','four-in-a-row','who-is-it']);
 const cards = new Set(['poker','blackjack','cheat','bust-or-stay']);
+/** Only host-owned settings reach persistent game state. Content is never projected publicly. */
+export function validateNightSettings(game:string, value:unknown):Record<string,unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Settings must be an object.');
+  const input=value as Record<string,unknown>, settings:Record<string,unknown>={};
+  for (const key of Object.keys(input)) if (!['bestOf','buzzer','expiryDays','content'].includes(key)) throw Error('Unknown setting: '+key);
+  if (input.bestOf !== undefined) {
+    if (![1,3,5].includes(input.bestOf as number)) throw Error('Series must be best of 1, 3 or 5.');
+    settings.bestOf=input.bestOf;
+  }
+  if (input.buzzer !== undefined) {
+    if (typeof input.buzzer !== 'boolean') throw Error('Buzzer mode must be true or false.');
+    settings.buzzer=input.buzzer;
+  }
+  if (input.expiryDays !== undefined) {
+    if (typeof input.expiryDays !== 'number' || !Number.isInteger(input.expiryDays) || input.expiryDays<1 || input.expiryDays>30) throw Error('Challenge expiry must be 1–30 whole days.');
+    settings.expiryDays=input.expiryDays;
+  }
+  if (input.content !== undefined) {
+    if (boards.has(game) || cards.has(game)) throw Error('Custom content is available for party games only.');
+    settings.content=validatePartyContent(input.content);
+  }
+  return settings;
+}
 // Random values originate exclusively in the authoritative worker.
 const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
 export function createNightGame(game:string, players:string[], settings:Record<string,unknown>, now:number):unknown {
@@ -14,7 +37,7 @@ export function createNightGame(game:string, players:string[], settings:Record<s
     ...(game === 'who-is-it' ? { identities: randomBoardIdentities() } : {}),
   });
   if (cards.has(game)) return createCards(game as CardGame, players, random);
-  return createParty(game as PartyGame, players, now, random, { buzzer: settings.buzzer === true });
+  return createParty(game as PartyGame, players, now, random, { buzzer: settings.buzzer === true, content: settings.content as PartyState['content'] });
 }
 export function actNightGame(game:string, state:unknown, players:string[], id:string, action:Record<string,unknown>, now:number):unknown {
   if (boards.has(game)) return moveBoardGame(state as BoardState, players.indexOf(id) as Seat, action as BoardAction,

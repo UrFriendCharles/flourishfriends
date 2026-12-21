@@ -2,7 +2,12 @@ import { TRIVIA_BANK } from './triviaBank.ts';
 /** Original Game Night rules. No third-party code or content. All secrets remain in PartyState. */
 export type PartyGame = 'buzzer-trivia'|'quips'|'read-my-mind'|'think-alike'|'colour-clues'|'spymaster'|'cover-blown';
 export type PartyAction = {type: 'text'|'answer'|'buzz'|'vote'|'guess'|'clue'|'next'|'merge'; value?: string|number; count?: number; target?:string};
+export interface PartyContent {
+ trivia?:{prompt:string;choices:[string,string,string,string];correct:number}[];
+ quips?:string[];scales?:string[];thinkAlike?:string[];teamWords?:string[];secretWords?:string[];
+}
 export interface PartyState {
+ content?:PartyContent;
   game: PartyGame; players: string[]; scores: Record<string,number>; round: number;
   phase: 'write'|'clue'|'guess'|'vote'|'reveal'|'ended'; startedAt: number; deadline: number|null;
   usedPrompts:string[]; giver: string; target: number; prompt: string; choices: string[]; correct: number;
@@ -136,23 +141,57 @@ const text = (value:unknown) => {
  return (value as string).trim();
 };
 const integer = (value:unknown,min:number,max:number) => typeof value==='number' && Number.isInteger(value) && value>=min && value<=max ? value : fail('Invalid choice');
+/** Validate host imports before persisting them. Imports replace only their named pack. */
+export function validatePartyContent(value:unknown):PartyContent {
+ if(!value||typeof value!=='object'||Array.isArray(value))fail('Content must be a JSON object');
+ const object=value as Record<string,unknown>,out:PartyContent={};
+ const bounds={quips:[12,200],scales:[6,100],thinkAlike:[10,150],teamWords:[25,400],secretWords:[5,200]} as const;
+ const allowed=new Set(['trivia',...Object.keys(bounds)]);
+ for(const key of Object.keys(object))if(!allowed.has(key))fail('Unknown content pack: '+key);
+ for(const key of Object.keys(bounds) as (keyof typeof bounds)[]){
+  if(object[key]===undefined)continue;
+  const items=object[key];const [min,max]=bounds[key];
+  if(!Array.isArray(items)||items.length<min||items.length>max)fail(`${key} requires ${min}–${max} entries`);
+  const values=(items as unknown[]).map(item=>text(item));
+  if(new Set(values.map(v=>v.toLocaleLowerCase('en'))).size!==values.length)fail('Duplicate '+key+' entries');
+  if((key==='teamWords'||key==='secretWords')&&values.some(v=>! /^[a-z]{2,24}$/.test(v)))fail('Use lowercase single words, 2–24 letters');
+  out[key]=values;
+ }
+ if(object.trivia!==undefined){
+  if(!Array.isArray(object.trivia)||object.trivia.length<10||object.trivia.length>500)fail('Trivia requires 10–500 questions');
+  out.trivia=(object.trivia as unknown[]).map(item=>{
+   if(!item||typeof item!=='object'||Array.isArray(item))fail('Invalid trivia question');
+   const q=item as Record<string,unknown>,prompt=text(q.prompt);
+   if(!Array.isArray(q.choices)||q.choices.length!==4)fail('Trivia requires four choices');
+   const choices=(q.choices as unknown[]).map(value=>text(value));
+   if(new Set(choices.map(v=>v.toLocaleLowerCase('en'))).size!==4)fail('Trivia choices must differ');
+   return {prompt,choices:choices as [string,string,string,string],correct:integer(q.correct,0,3)};
+  });
+  if(new Set(out.trivia.map(q=>q.prompt.toLocaleLowerCase('en'))).size!==out.trivia.length)fail('Duplicate trivia questions');
+ }
+ return out;
+}
 export const normalizePartyText = (value:string) => value.normalize('NFKC').toLocaleLowerCase('en').trim().replace(/[^\p{L}\p{N}\s]/gu,'').replace(/\s+/g,' ');
 function shuffled<T>(input:T[], random:()=>number):T[] { const out=[...input]; for(let i=out.length-1;i>0;i--){const j=Math.min(i,Math.floor(random()*(i+1))); [out[i],out[j]]=[out[j],out[i]];} return out; }
 function begin(s:PartyState,now:number,random=Math.random) {
+ const questions=s.content?.trivia?.map(q=>[q.prompt,q.choices,q.correct] as const)??trivia;
+ const quipPack=s.content?.quips??prompts,scalePack=s.content?.scales??scales,thinkPack=s.content?.thinkAlike??think;
  const pick=(pack:readonly string[])=>{const available=pack.filter(p=>!s.usedPrompts.includes(p));const pool=available.length?available:pack;const chosen=pool[Math.floor(random()*pool.length)];s.usedPrompts.push(chosen);return chosen;};
  s.giver=s.players[(s.round-1)%s.players.length]; s.answers={};s.votes={};s.clues=[];s.results={}; s.startedAt=now; s.deadline=now+90000;s.buzzed=null;s.excluded=[];s.runoff=false;s.caught=false;s.candidates=[...s.players];
- if(s.game==='buzzer-trivia'){const question=pick(trivia.map(q=>q[0]));const q=trivia.find(q=>q[0]===question)!;s.prompt=q[0];s.choices=shuffled([...q[1]],random);s.correct=s.choices.indexOf(q[1][q[2]]);s.phase='guess';s.deadline=now+30000;}
- if(s.game==='quips'){s.phase='write';s.prompt='Write your funniest family-friendly answers';s.promptIndex=0;s.quips=s.players.map((p,i)=>({prompt:pick(prompts),authors:[p,s.players[(i+1)%s.players.length]],responses:{},votes:{}}));}
- if(s.game==='read-my-mind'){s.prompt=pick(scales);s.phase='clue';}
- if(s.game==='think-alike'){s.prompt=pick(think);s.phase='write';}
+ if(s.game==='buzzer-trivia'){const question=pick(questions.map(q=>q[0]));const q=questions.find(q=>q[0]===question)!;s.prompt=q[0];s.choices=shuffled([...q[1]],random);s.correct=s.choices.indexOf(q[1][q[2]]);s.phase='guess';s.deadline=now+30000;}
+ if(s.game==='quips'){s.phase='write';s.prompt='Write your funniest family-friendly answers';s.promptIndex=0;s.quips=s.players.map((p,i)=>({prompt:pick(quipPack),authors:[p,s.players[(i+1)%s.players.length]],responses:{},votes:{}}));}
+ if(s.game==='read-my-mind'){s.prompt=pick(scalePack);s.phase='clue';}
+ if(s.game==='think-alike'){s.prompt=pick(thinkPack);s.phase='write';}
  if(s.game==='colour-clues'){s.prompt='Find the hidden colour on the 16 × 16 grid';s.phase='clue';}
  if(s.game==='cover-blown'){s.prompt='Give one clue without saying the secret word';s.phase='write';}
 }
-export function createParty(game:PartyGame,players:string[],now=Date.now(),random=Math.random,options?:{buzzer?:boolean}):PartyState {
+export function createParty(game:PartyGame,players:string[],now=Date.now(),random=Math.random,options?:{buzzer?:boolean;content?:PartyContent}):PartyState {
  const limits=LIMITS[game];if(!limits || players.length<limits[0] || players.length>limits[1] || new Set(players).size!==players.length) fail('Invalid player count');
- const s:PartyState={game,players:[...players],scores:Object.fromEntries(players.map(p=>[p,0])),round:1,phase:'write',startedAt:now,deadline:null,usedPrompts:[],giver:players[0],target:Math.floor(random()*(game==='colour-clues'?256:101)),prompt:'',choices:[],correct:0,answers:{},votes:{},clues:[],results:{},buzzer:options?.buzzer??false,buzzed:null,excluded:[],quips:[],promptIndex:0,words:[],key:[],revealed:[],team:0,remaining:0,undercover:players[Math.floor(random()*players.length)],secret:wordBank[Math.floor(random()*200)],runoff:false,candidates:[],caught:false};
+ const content=options?.content===undefined?undefined:validatePartyContent(options.content);
+ const secretPack=content?.secretWords??wordBank.slice(0,200);
+ const s:PartyState={content,game,players:[...players],scores:Object.fromEntries(players.map(p=>[p,0])),round:1,phase:'write',startedAt:now,deadline:null,usedPrompts:[],giver:players[0],target:Math.floor(random()*(game==='colour-clues'?256:101)),prompt:'',choices:[],correct:0,answers:{},votes:{},clues:[],results:{},buzzer:options?.buzzer??false,buzzed:null,excluded:[],quips:[],promptIndex:0,words:[],key:[],revealed:[],team:0,remaining:0,undercover:players[Math.floor(random()*players.length)],secret:secretPack[Math.floor(random()*secretPack.length)],runoff:false,candidates:[],caught:false};
  begin(s,now,random);
- if(game==='spymaster'){s.phase='clue';s.prompt='Captain: give one word and a number';s.words=shuffled(wordBank,random).slice(0,25);s.key=shuffled([...Array(9).fill('0'),...Array(8).fill('1'),...Array(7).fill('neutral'),'trap'],random);}
+ if(game==='spymaster'){s.phase='clue';s.prompt='Captain: give one word and a number';s.words=shuffled(content?.teamWords??wordBank,random).slice(0,25);s.key=shuffled([...Array(9).fill('0'),...Array(8).fill('1'),...Array(7).fill('neutral'),'trap'],random);}
  return s;
 }
 function points(s:PartyState,id:string,value:number){s.scores[id]+=value;s.results[id]=(s.results[id]??0)+value;}
@@ -188,7 +227,7 @@ function actPartyStep(input:PartyState,id:string,action:PartyAction,now=Date.now
    if(s.phase!=='reveal')fail('Round is not over');
    if(s.round>=LIMITS[s.game][2] || (s.game==='think-alike'&&Math.max(...Object.values(s.scores))>=8)){s.phase='ended';return s;}
    s.round++; // Derive future secrets on the server, never from client payloads.
-   s.target=Math.floor(random()*(s.game==='colour-clues'?256:101));s.undercover=s.players[Math.floor(random()*s.players.length)];s.secret=wordBank[Math.floor(random()*200)];begin(s,now,random);return s;
+   s.target=Math.floor(random()*(s.game==='colour-clues'?256:101));s.undercover=s.players[Math.floor(random()*s.players.length)];const secrets=s.content?.secretWords??wordBank.slice(0,200);s.secret=secrets[Math.floor(random()*secrets.length)];begin(s,now,random);return s;
  }
  if(s.game==='buzzer-trivia'){
   if(s.phase!=='guess'||(s.deadline!==null&&now>=s.deadline))fail('Answer window closed');

@@ -72,3 +72,39 @@ test('malformed host game switches cannot partially mutate in-memory state',asyn
  const publicInfo=await (await request(room,'/exists')).json();assert.equal(publicInfo.game,initial.game);
  const response=await room.fetch(new Request('https://room/state',{headers:{'X-Player-Id':credentials.playerId,'X-Reconnect-Token':credentials.reconnectToken}}));const after=await response.json();assert.equal(after.snapshot.revision,initial.revision);
 });
+test('configurable async expiry validates bounds and survives hibernation; live expiry stays one day',async()=>{
+ for (const days of [1,3,30]) {
+  const {saved,env,host,ctx}=await setup('tic-tac-toe',{async:true,settings:{expiryDays:days}});
+  const snap=host.messages.at(-1).snapshot;assert.equal(snap.expiryDays,days);assert.ok(Math.abs(snap.expiresAt-snap.serverNow-days*86400000)<1000);assert.equal(ctx.alarmAt,snap.expiresAt);
+  const resumedCtx=state(saved),resumed=new NightRoom(resumedCtx,env);await resumedCtx.ready;
+  assert.equal((await (await request(resumed,'/exists')).json()).expiresAt,snap.expiresAt);
+ }
+ for(const expiryDays of [0,31,1.5,'7']) {
+  const ctx=state(),room=new NightRoom(ctx,{});await ctx.ready;
+  assert.equal((await request(room,'/init',{game:'tic-tac-toe',async:true,settings:{expiryDays}})).status,400);assert.equal((await (await request(room,'/exists')).json()).exists,false);
+ }
+ const {host}=await setup('tic-tac-toe',{settings:{expiryDays:30}});assert.equal(host.messages.at(-1).snapshot.expiryDays,1);
+});
+const customTrivia={trivia:Array.from({length:10},(_,i)=>({prompt:`Original family question ${i+1}?`,choices:['Canary answer','Choice B','Choice C','Choice D'],correct:0}))};
+test('custom content is host editable before play, validated atomically, and absent from public projections',async()=>{
+ const {room,ctx,saved,credentials,host}=await setup('buzzer-trivia',{settings:{content:customTrivia}});
+ assert.deepEqual(host.messages.at(-1).you.content,customTrivia);
+ const guest=socket(ctx);await send(room,guest,{type:'hello',role:'player',name:'Friend'});
+ const tv=socket(ctx);await send(room,tv,{type:'hello',role:'display'});
+ for(const ws of [guest,tv]){assert.equal(ws.messages.at(-1).you?.content,undefined);assert.equal(JSON.stringify(ws.messages.at(-1).snapshot).includes('Original family question'),false);}
+ const denied=await send(room,guest,{type:'set-content',id:'guest-edit',hostKey:credentials.hostKey,content:{}});assert.equal(denied.type,'error');
+ const before=structuredClone(saved.get('room'));
+ const invalid=await send(room,host,{type:'set-content',id:'invalid-edit',hostKey:credentials.hostKey,content:{trivia:[{prompt:'bad'}]}});assert.equal(invalid.type,'error');assert.deepEqual(saved.get('room'),before);
+ await send(room,host,{type:'start',id:'custom-start',hostKey:credentials.hostKey});
+ assert.ok(customTrivia.trivia.some(q=>q.prompt===host.messages.at(-1).snapshot.gameState.prompt));
+ for(const ws of [host,guest,tv]){const msg=ws.messages.at(-1);assert.equal(msg.you?.content,undefined);assert.equal(msg.snapshot.gameState.content,undefined);assert.equal(msg.snapshot.gameState.correct,undefined);}
+ const playing=await send(room,host,{type:'set-content',id:'playing-edit',hostKey:credentials.hostKey,content:{}});assert.equal(playing.type,'error');
+});
+test('malformed custom content rejects room creation, safe reset restores built-in packs',async()=>{
+ for(const content of [{unknown:[]},{trivia:[{}]},{teamWords:Array(25).fill('duplicate')},{quips:Array.from({length:12},(_,i)=>`bad shit ${i}`)}]) {
+  const ctx=state(),room=new NightRoom(ctx,{});await ctx.ready;assert.equal((await request(room,'/init',{game:'buzzer-trivia',settings:{content}})).status,400);assert.equal((await (await request(room,'/exists')).json()).exists,false);
+ }
+ const {room,credentials,host,saved}=await setup('buzzer-trivia',{settings:{content:customTrivia}});
+ await send(room,host,{type:'set-content',id:'clear',hostKey:credentials.hostKey,content:{}});assert.deepEqual(saved.get('room').settings.content,{});
+ await send(room,host,{type:'start',id:'built-in-start',hostKey:credentials.hostKey});assert.equal(host.messages.at(-1).snapshot.gameState.prompt.startsWith('Original family question'),false);
+});
