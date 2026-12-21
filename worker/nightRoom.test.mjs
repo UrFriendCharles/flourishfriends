@@ -50,7 +50,7 @@ test('public display and other player projection never expose hidden identities 
  const {room,ctx,credentials,host}=await setup('who-is-it');const other=socket(ctx);await send(room,other,{type:'hello',role:'player',name:'Second'});
  const tv=socket(ctx);await send(room,tv,{type:'hello',role:'display'});await send(room,host,{type:'start',id:'start',hostKey:credentials.hostKey});
  const msg=tv.messages.at(-1);assert.equal(msg.you,null);assert.equal(msg.snapshot.gameState.identities,undefined);assert.equal(msg.snapshot.gameState.ownIdentity,null);
- const raw=JSON.stringify(msg);for(const secret of [credentials.hostKey,credentials.reconnectToken,credentials.inviteToken])assert.equal(raw.includes(secret),false);
+ const raw=JSON.stringify(msg);for(const secret of [credentials.hostKey,credentials.reconnectToken])assert.equal(raw.includes(secret),false);
  assert.equal(other.messages.at(-1).you.host,false);
 });
 test('host may switch games in the same lobby while retaining authenticated seats',async()=>{
@@ -107,4 +107,16 @@ test('malformed custom content rejects room creation, safe reset restores built-
  const {room,credentials,host,saved}=await setup('buzzer-trivia',{settings:{content:customTrivia}});
  await send(room,host,{type:'set-content',id:'clear',hostKey:credentials.hostKey,content:{}});assert.deepEqual(saved.get('room').settings.content,{});
  await send(room,host,{type:'start',id:'built-in-start',hostKey:credentials.hostKey});assert.equal(host.messages.at(-1).snapshot.gameState.prompt.startsWith('Original family question'),false);
+});
+test('shareable invitation metadata supports TV QR and refreshes without exposing private credentials',async()=>{
+ const {room,ctx,credentials,host}=await setup('quips');
+ const guest=socket(ctx);await send(room,guest,{type:'hello',role:'player',name:'Guest',inviteToken:credentials.inviteToken});
+ const guestYou=guest.messages.at(-1).you;assert.equal(guestYou.inviteToken,credentials.inviteToken);assert.equal(guestYou.host,false);assert.equal(guestYou.hostKey,undefined);
+ const tv=socket(ctx);await send(room,tv,{type:'hello',role:'display'});assert.equal(tv.messages.at(-1).you,null);assert.equal(tv.messages.at(-1).snapshot.invitation.token,credentials.inviteToken);assert.equal(tv.messages.at(-1).snapshot.invitation.expiresAt,tv.messages.at(-1).snapshot.expiresAt);for(const privateKey of [credentials.hostKey,credentials.reconnectToken,guestYou.reconnectToken])assert.equal(JSON.stringify(tv.messages.at(-1)).includes(privateKey),false);
+ await send(room,host,{type:'revoke',id:'revoke-share-links',hostKey:credentials.hostKey});
+ const refreshed=guest.messages.at(-1).you.inviteToken;assert.ok(refreshed);assert.notEqual(refreshed,credentials.inviteToken);assert.equal(refreshed,host.messages.at(-1).you.inviteToken);
+ assert.equal(tv.messages.at(-1).snapshot.invitation.token,refreshed);const displayAction=await send(room,tv,{type:'start',id:'tv-start',hostKey:credentials.hostKey});assert.equal(displayAction.type,'error');
+ const stale=socket(ctx);const rejected=await send(room,stale,{type:'hello',role:'player',name:'Stale link',inviteToken:credentials.inviteToken});assert.equal(rejected.type,'error');
+ const fresh=socket(ctx);await send(room,fresh,{type:'hello',role:'player',name:'Fresh link',inviteToken:refreshed});assert.equal(fresh.messages.at(-1).you.inviteToken,refreshed);
+ const denied=await send(room,guest,{type:'revoke',id:'guest-revoke',hostKey:credentials.hostKey});assert.equal(denied.type,'error');
 });

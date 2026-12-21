@@ -28,7 +28,7 @@ function object(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 /** New games reuse the existing one-room-per-Durable-Object architecture.
- * Credentials never occur in public room projections or logs. */
+ * Private host/reconnect credentials never occur in public room projections or logs; invitation metadata is deliberately shareable. */
 export class NightRoom {
   private room: Room | null = null;
   private incompatible = false;
@@ -221,11 +221,11 @@ export class NightRoom {
     const scores = room.gameState ? nightGameScores(room.game, room.gameState, room.players.map(p => p.id)) : {};
     return { type: 'state', snapshot: { roomCode: room.roomCode, game: room.game,
       status: room.status, players: room.players.map(p => ({ id: p.id, name: p.name, kind: p.kind, score: scores[p.id] ?? 0, connected: connected.has(p.id) })),
-      revision: room.revision, expiresAt: this.expiry(room), locked: room.locked,
+      revision: room.revision, expiresAt: this.expiry(room), invitation: {token:room.inviteToken,expiresAt:this.expiry(room)}, locked: room.locked,
       asynchronous: room.asynchronous, expiryDays: this.expiryDays(room), settings: {bestOf:room.settings.bestOf ?? 1,buzzer:room.settings.buzzer ?? false}, serverNow: Date.now(),
       gameState: room.gameState ? projectNightGame(room.game, room.gameState, room.players.map(p => p.id), id) : null },
-      you: player ? { playerId: player.id, host: room.hostId === player.id, reconnectToken: player.token,
-        ...(room.hostId === player.id ? { inviteToken: room.inviteToken, ...(room.status !== 'playing' ? { content: room.settings.content ?? {} } : {}) } : {}) } : null };
+      you: player ? { playerId: player.id, host: room.hostId === player.id, reconnectToken: player.token, inviteToken: room.inviteToken,
+        ...(room.hostId === player.id ? { ...(room.status !== 'playing' ? { content: room.settings.content ?? {} } : {}) } : {}) } : null };
   }
   private broadcast(room: Room): void {
     for (const ws of this.ctx.getWebSockets()) {

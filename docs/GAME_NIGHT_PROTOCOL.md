@@ -27,10 +27,10 @@ A new player may join with the room code alone, for in-person TV joining. When a
 Successful hellos and state transitions send:
 
 ```json
-{"type":"state","snapshot":{"roomCode":"ABCDEF","game":"tic-tac-toe","status":"playing","players":[{"id":"...","name":"Alex","kind":"human","score":0,"connected":true}],"revision":3,"expiresAt":0,"locked":false,"asynchronous":false,"serverNow":0,"gameState":{}},"you":{"playerId":"...","host":true,"reconnectToken":"...","inviteToken":"host-only"}}
+{"type":"state","snapshot":{"roomCode":"ABCDEF","game":"tic-tac-toe","status":"playing","players":[{"id":"...","name":"Alex","kind":"human","score":0,"connected":true}],"revision":3,"expiresAt":0,"locked":false,"asynchronous":false,"serverNow":0,"gameState":{}},"you":{"playerId":"...","host":true,"reconnectToken":"...","inviteToken":"current-share-token"}}
 ```
 
-`gameState` is the explicit allow-list projection from the game's engine. A player sees only their permitted private fields. TV `you` is null. `inviteToken` exists only on the host's `you`. `hostKey` is returned only by room creation. Errors are `{type:'error',message:string}`.
+`gameState` is the explicit allow-list projection from the game's engine. A player sees only their permitted private fields. TV `you` is null. `you.inviteToken` is available to authenticated players; public `snapshot.invitation` contains the same deliberately shareable join capability for TV QR codes. `hostKey` is returned only by room creation. Errors are `{type:'error',message:string}`.
 
 Commands:
 
@@ -96,3 +96,9 @@ editable overrides. The complete pack and answer keys never occur in public
 snapshots, TV projections, other players' payloads, or active-play host
 projections. The chosen question and its answer choices appear during play as
 normal, with its answer index revealed only after answering closes.
+
+Every authenticated player receives the current `you.inviteToken`, so both
+hosts and guests can generate revocable invitation links. Revocation refreshes
+this private field for connected players and invalidates prior generated links.
+Snapshots also expose `invitation: {token, expiresAt}` as a deliberately shareable join capability so TV QR codes work. This capability is separate from private host permissions and reconnect credentials; TV still cannot play or control the room. All generated links include the token and refresh after revocation. Typed room-code joins remain
+an intentional separate in-person entry path; they do not grant host controls.
