@@ -30,6 +30,7 @@
     "src/logic/scoring.ts",
     "src/logic/roomProtocol.ts",
     "src/logic/clubProtocol.ts",
-    "src/logic/scoreShareWire.ts"
+    "src/logic/scoreShareWire.ts",
+    "src/gameNight/triviaBank.ts"
   ]
 }

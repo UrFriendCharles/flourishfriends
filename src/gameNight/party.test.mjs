@@ -48,3 +48,20 @@ test('original word bank meets count, uniqueness and character requirements',asy
 test('family content counts and text guard',async()=>{
  const {PARTY_CONTENT_COUNTS:c}=await import('./party.ts');assert.equal(c.quips,200);assert.equal(c.thinkAlike,150);assert.equal(c.scales,100);const s=createParty('think-alike',p,0);assert.throws(()=>actParty(s,'a',{type:'text',value:'shit'}));
 });
+test('all seven games complete across timeout recovery and next-round transitions',()=>{
+ for(const game of ['buzzer-trivia','quips','read-my-mind','think-alike','colour-clues','cover-blown','spymaster']){
+  let now=0,s=createParty(game,p,now,()=>0);
+  for(let step=0;step<300&&s.phase!=='ended';step++){
+   if(s.phase==='reveal'){s=actParty(s,'a',{type:'next'},now);continue;}
+   if(game==='spymaster'){s=actParty(s,s.players[s.team],{type:'clue',value:'Cosmic',count:1},now);const operative=s.players[s.team+2];s=actParty(s,operative,{type:'guess',value:s.key.indexOf('trap')},now);continue;}
+   now=s.deadline;s=expireParty(s,now);
+  }
+  assert.equal(s.phase,'ended',game);
+ }
+});
+test('trivia selection excludes repeats and the bank meets 500 questions',async()=>{
+ const {PARTY_CONTENT_COUNTS:c}=await import('./party.ts');assert.equal(c.trivia,500);
+ let now=0,s=createParty('buzzer-trivia',['a'],now,()=>0);const seen=new Set();
+ for(let i=0;i<10;i++){assert(!seen.has(s.prompt));seen.add(s.prompt);s=actParty(s,'a',{type:'answer',value:s.correct},now);s=actParty(s,'a',{type:'next'},now);}
+ assert.equal(s.phase,'ended');assert.equal(s.scores.a,1500);
+});
