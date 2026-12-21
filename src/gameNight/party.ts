@@ -135,11 +135,12 @@ export const PARTY_WORDS = [...new Set(`apple bridge cloud drum eagle forest gar
 const wordBank=PARTY_WORDS;
 export const PARTY_CONTENT_COUNTS={trivia:trivia.length,quips:prompts.length,scales:scales.length,thinkAlike:think.length,teamWords:wordBank.length,secretWords:200};
 const fail = (message:string):never => { throw new Error(message); };
-const text = (value:unknown) => {
+export const sanitizePartyText = (value:unknown) => {
  if(typeof value!=='string'||value.trim().length===0||value.length>160)fail('Enter 1–160 characters');
  if(/\b(?:fuck|shit|bitch|cunt|asshole)\b/i.test(value as string))fail('Please use family-friendly words');
  return (value as string).trim();
 };
+const text = sanitizePartyText;
 const integer = (value:unknown,min:number,max:number) => typeof value==='number' && Number.isInteger(value) && value>=min && value<=max ? value : fail('Invalid choice');
 /** Validate host imports before persisting them. Imports replace only their named pack. */
 export function validatePartyContent(value:unknown):PartyContent {

@@ -102,3 +102,19 @@ hosts and guests can generate revocable invitation links. Revocation refreshes
 this private field for connected players and invalidates prior generated links.
 Snapshots also expose `invitation: {token, expiresAt}` as a deliberately shareable join capability so TV QR codes work. This capability is separate from private host permissions and reconnect credentials; TV still cannot play or control the room. All generated links include the token and refresh after revocation. Typed room-code joins remain
 an intentional separate in-person entry path; they do not grant host controls.
+
+## Remote discussion
+
+Authenticated players may send `{type:'chat', id, text}` in any game or lobby.
+Text is trimmed, requires 1–160 characters, and uses the shared basic family
+language filter. Discussion is capped at 30 messages and 30 sends per player
+per minute. `snapshot.chat` contains `{id, playerId, name, text, at}` messages
+for all phones and the read-only TV display. Display and unauthenticated
+connections cannot post.
+
+Accepted chat is persisted, deduplicated by player/action identifier, and
+updates room activity. It deliberately does not increment the game revision,
+so a discussion message does not invalidate an otherwise current move. Older
+version-one rooms without a chat field read as an empty history. Messages are
+not logged and expire with their room; players should avoid posting sensitive
+information in this shared discussion.

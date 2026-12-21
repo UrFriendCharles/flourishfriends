@@ -120,3 +120,28 @@ test('shareable invitation metadata supports TV QR and refreshes without exposin
  const fresh=socket(ctx);await send(room,fresh,{type:'hello',role:'player',name:'Fresh link',inviteToken:refreshed});assert.equal(fresh.messages.at(-1).you.inviteToken,refreshed);
  const denied=await send(room,guest,{type:'revoke',id:'guest-revoke',hostKey:credentials.hostKey});assert.equal(denied.type,'error');
 });
+test('authenticated discussion persists and deduplicates without invalidating game moves',async()=>{
+ const {room,ctx,saved,env,credentials,host}=await setup();
+ const guest=socket(ctx);await send(room,guest,{type:'hello',role:'player',name:'Friend'});
+ const tv=socket(ctx);await send(room,tv,{type:'hello',role:'display'});
+ await send(room,host,{type:'start',id:'start-chat',hostKey:credentials.hostKey});
+ const revision=host.messages.at(-1).snapshot.revision;
+ await send(room,guest,{type:'chat',id:'hello-chat',text:'Good luck, everyone!'});
+ const chat=tv.messages.at(-1).snapshot.chat;assert.equal(chat.length,1);assert.equal(chat[0].name,'Friend');assert.equal(chat[0].text,'Good luck, everyone!');assert.equal(tv.messages.at(-1).snapshot.revision,revision);
+ await send(room,guest,{type:'chat',id:'hello-chat',text:'A duplicate should not appear'});assert.equal(saved.get('room').chat.length,1);
+ await send(room,host,{type:'action',id:'still-current-move',revision,action:{type:'place',cell:0}});assert.equal(host.messages.at(-1).snapshot.gameState.cells[0][0],0);
+ const resumedCtx=state(saved),resumed=new NightRoom(resumedCtx,env);await resumedCtx.ready;const display=socket(resumedCtx);await send(resumed,display,{type:'hello',role:'display'});assert.deepEqual(display.messages.at(-1).snapshot.chat,chat);
+});
+test('discussion rejects outsider/display posts and invalid text atomically; history stays bounded',async()=>{
+ const {room,ctx,saved,credentials,host}=await setup();
+ const outsider=socket(ctx);assert.equal((await send(room,outsider,{type:'chat',id:'outsider',text:'No identity'})).type,'error');
+ const tv=socket(ctx);await send(room,tv,{type:'hello',role:'display'});assert.equal((await send(room,tv,{type:'chat',id:'tv-chat',text:'Readonly',hostKey:credentials.hostKey})).type,'error');
+ const before=structuredClone(saved.get('room'));
+ for(const [index,text] of ['', '   ', 'x'.repeat(161),'bad shit',{},null].entries())assert.equal((await send(room,host,{type:'chat',id:'invalid-chat-'+index,text})).type,'error');
+ assert.deepEqual(saved.get('room'),before);
+ const oldNow=Date.now;let now=oldNow();try {
+  Date.now=()=>now;
+  for(let i=0;i<35;i++){if(i===25)now+=61000;await send(room,host,{type:'chat',id:'chat-'+i,text:'Message '+i});}
+ }finally{Date.now=oldNow;}
+ assert.equal(saved.get('room').chat.length,30);assert.equal(saved.get('room').chat[0].text,'Message 5');assert.equal(saved.get('room').chat[29].text,'Message 34');
+});

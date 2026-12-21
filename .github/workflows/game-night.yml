@@ -35,3 +35,11 @@ jobs:
         env:
           CHROMIUM_PATH: /usr/bin/google-chrome
         run: npm run test:night:browser
+      - name: Revocable player and TV invitations
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: npm run test:night:invitations
+      - name: Remote discussion and local series
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: npm run test:night:discussion
