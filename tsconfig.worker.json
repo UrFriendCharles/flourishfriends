@@ -18,6 +18,9 @@
   },
   "include": [
     "worker",
+    "src/gameNight/boards.ts",
+    "src/gameNight/party.ts",
+    "src/gameNight/cards.ts",
     "src/types.ts",
     "src/logic/scoring.ts",
     "src/logic/roomProtocol.ts",
