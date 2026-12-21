@@ -1,3 +1,4 @@
+import { CityClues } from "../components/CityClues";
 import { useEffect, useState } from "react";
 import type { ScoreShare } from "../types";
 import { useRoomSocket } from "../hooks/useRoomSocket";
@@ -150,7 +151,7 @@ export function ControllerRoom({ roomCode, playerName, onLeave, onRematch }: Pro
             {snapshot.question.prompt}
           </div>
         )}
-        <img
+        {snapshot.question.kind === "cities" && snapshot.question.cities ? <CityClues cities={snapshot.question.cities} /> : (<img
           src={snapshot.question.flagImage}
           alt={snapshot.question.silhouette ? "Mystery state" : "Mystery flag"}
           className={`mx-auto max-h-40 w-auto ${
@@ -158,7 +159,7 @@ export function ControllerRoom({ roomCode, playerName, onLeave, onRematch }: Pro
               ? "drop-shadow-lg"
               : "rounded-lg border border-white/15 shadow-lg"
           }`}
-        />
+        />)}
         {snapshot.questionDeadline !== null && snapshot.settings.timerSeconds !== null && (
           <RoomTimerBar
             deadline={snapshot.questionDeadline}

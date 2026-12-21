@@ -78,7 +78,11 @@ function validateInit(body: InitRequest): string | null {
   const qs = body.questions;
   if (!Array.isArray(qs) || qs.length < 1 || qs.length > 60) return "bad question count";
   for (const q of qs) {
-    if (
+    if (q?.kind === "cities") {
+      if (!Array.isArray(q.cities) || q.cities.length !== 3 ||
+          q.cities.some(c => typeof c !== "string" || !c.trim() || c.length > 80) ||
+          new Set(q.cities).size !== 3 || q.flagImage !== "") return "bad cities";
+    } else if (
       typeof q?.flagImage !== "string" ||
       !(
         q.flagImage.startsWith("/flags/") ||
@@ -535,6 +539,7 @@ export class GameRoom {
               flagImage: question.flagImage,
               choices: question.choices,
               kind: question.kind,
+              cities: question.cities,
               silhouette: question.silhouette,
               prompt: question.prompt,
             }

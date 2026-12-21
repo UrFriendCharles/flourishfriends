@@ -4,6 +4,7 @@ import { SiteFooter } from "../components/SiteFooter";
 interface Props {
   onFlagGame: () => void;
   onClub: () => void;
+  onThreeCities: () => void;
   onJoinRoom: () => void;
 }
 
@@ -11,7 +12,7 @@ interface Props {
 // behind this picker shares the same rooms, codes, QR joining and phone
 // controllers.
 
-export function PlatformHome({ onFlagGame, onClub, onJoinRoom }: Props) {
+export function PlatformHome({ onFlagGame, onClub, onJoinRoom, onThreeCities }: Props) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col px-6 py-10">
       <div className="flex flex-1 flex-col items-center justify-center gap-8">
@@ -32,6 +33,14 @@ export function PlatformHome({ onFlagGame, onClub, onJoinRoom }: Props) {
             <div className="mt-0.5 text-sm text-slate-400">
               Guess the country. Beat your friends. Learn the world.
             </div>
+          </button>
+
+          <button
+            onClick={onThreeCities}
+            className="w-full rounded-2xl border border-teal-400/40 bg-gradient-to-r from-teal-500/20 to-teal-500/5 px-6 py-5 text-left transition active:scale-95"
+          >
+            <div className="text-xl font-black">🏙️ Three Cities</div>
+            <div className="mt-0.5 text-sm text-slate-400">Three cities. One state. Can you connect the clues?</div>
           </button>
 
           <button

@@ -79,7 +79,8 @@ export interface RoomSnapshot {
   question: {
     flagImage: string;
     choices: string[];
-    kind?: "flag" | "capital" | "shape";
+    kind?: "flag" | "capital" | "shape" | "cities";
+    cities?: [string, string, string];
     silhouette?: boolean;
     prompt?: string;
   } | null;

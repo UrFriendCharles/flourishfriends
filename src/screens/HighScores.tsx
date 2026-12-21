@@ -66,7 +66,9 @@ export function HighScores({ onBack }: Props) {
                 <div className="text-xs text-slate-400">
                   {s.collection === "usStates"
                     ? "🇺🇸 states · "
-                    : s.collection === "usCapitals"
+                    : s.collection === "usCities"
+        ? "🏙️ Three Cities"
+        : s.collection === "usCapitals"
                       ? "🏛️ US capitals · "
                       : s.collection === "worldCapitals"
                         ? "🌆 world capitals · "

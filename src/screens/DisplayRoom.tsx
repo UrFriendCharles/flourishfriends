@@ -1,3 +1,4 @@
+import { CityClues } from "../components/CityClues";
 import { useRoomSocket } from "../hooks/useRoomSocket";
 import { countryById } from "../data/countries";
 import { HINT_GUESS_BONUS } from "../logic/roomProtocol";
@@ -95,7 +96,7 @@ export function DisplayRoom({ roomCode }: Props) {
           </div>
         )}
         <div className="flex flex-1 flex-col items-center justify-center gap-6 md:flex-row md:gap-10">
-          <img
+          {snapshot.question.kind === "cities" && snapshot.question.cities ? <CityClues cities={snapshot.question.cities} /> : (<img
             src={snapshot.question.flagImage}
             alt={snapshot.question.silhouette ? "Mystery state" : "Mystery flag"}
             className={`max-h-64 w-auto md:max-h-80 ${
@@ -103,7 +104,7 @@ export function DisplayRoom({ roomCode }: Props) {
                 ? "drop-shadow-2xl"
                 : "rounded-xl border border-white/15 shadow-2xl"
             }`}
-          />
+          />)}
           <div className="grid w-full max-w-md grid-cols-1 gap-3">
             {snapshot.question.choices.map((choice, i) => (
               <div

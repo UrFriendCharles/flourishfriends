@@ -1,14 +1,15 @@
 # Flourish Friends 🌍🧠
 
 A mobile-first party-game platform: the shared screen is the game board, every
-phone is a controller. Two games so far —
+phone is a controller. Three games so far —
 
 - **🌎 Flag Game** — a game-show-style flag quiz. Play solo on one device (all
   local, no backend), challenge a friend **head to head**, or host a **TV room**.
+- **🏙️ Three Cities** — guess a US state from three city names shown together. 150 combinations (three per state), no target-state capitals. Solo, head-to-head, and TV rooms share the existing quiz engine. Review the [complete question bank](docs/three-cities-questions.md).
 - **🧠 0.5% Club** — eleven logic and observation puzzles that get harder every
   round, from the 90% question down to the 0.5% question.
 
-Both share the same rooms, room codes, QR joining, WebSocket sync and
+All share the same rooms, room codes, QR joining, WebSocket sync and
 reconnection (Cloudflare Durable Objects). Built with Vite + React +
 TypeScript + Tailwind CSS.
 
@@ -173,3 +174,7 @@ across both games: `POST /api/rooms` and `POST /api/club/rooms` each check the
 other namespace before claiming a code, `GET /api/rooms/:code` reports which
 game a code belongs to, and `/join/:code` sends the phone to the right
 controller. Flag rooms talk over `/ws/:code`, club rooms over `/ws/c/:code`.
+
+## Three Cities validation
+
+With `npx wrangler dev` running locally, run `node scripts/threeCitiesCheck.mjs`. It checks the 150-question bank, capital exclusion, no repeated trios, balanced generation, solo scoring, malformed-clue rejection, and full TV/head-to-head games with shared clues and answers hidden until reveal. Geographic verification and its limits are recorded in the question-bank document.

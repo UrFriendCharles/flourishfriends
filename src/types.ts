@@ -3,6 +3,7 @@ export type GameMode = "classic" | "learning";
 export type Collection =
   | "world"
   | "usStates"
+  | "usCities"
   | "usCapitals"
   | "worldCapitals"
   | "worldShapes"
@@ -56,7 +57,9 @@ export interface Question {
    * silhouette or a country flag); "shape" = guess the country from its map
    * outline (flag + fact available as clues); default "flag".
    */
-  kind?: "flag" | "capital" | "shape";
+  kind?: "flag" | "capital" | "shape" | "cities";
+  /** Three city names shown together; no image or staged hints. */
+  cities?: [string, string, string];
   /** image is a state silhouette (transparent, no frame) rather than a flag */
   silhouette?: boolean;
   /** question line shown to players (easy capitals name the place, harder don't) */
