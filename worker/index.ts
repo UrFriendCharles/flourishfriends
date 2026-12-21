@@ -10,17 +10,27 @@ import { decodeShare, shareOgDescription, shareOgTitle } from "../src/logic/scor
 import { renderScoreCard } from "./og";
 import { GameRoom } from "./gameRoom";
 import { ClubRoom } from "./clubRoom";
+import { NightRoom, NIGHT_GAMES } from "./nightRoom";
 
-export { GameRoom, ClubRoom };
+export { GameRoom, ClubRoom, NightRoom };
 
 export interface Env {
   GAME_ROOM: DurableObjectNamespace;
   CLUB_ROOM: DurableObjectNamespace;
   ASSETS: Fetcher;
+  NIGHT_ROOM: DurableObjectNamespace;
+  NIGHT_DISABLED_GAMES?: string;
 }
 
 // Only /api/* and /ws/* reach this worker (run_worker_first in wrangler.jsonc);
 // everything else is served straight from static assets.
+
+function privateResponse(response: Response): Response {
+  if (response.status === 101) return response;
+  const headers = new Headers(response.headers);
+  headers.set('Cache-Control', 'no-store');
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
 
 function randomRoomCode(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(ROOM_CODE_LENGTH));
@@ -162,6 +172,41 @@ async function renderScorePage(
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    // Game Night is isolated from existing four-letter room namespaces.
+    if (url.pathname.startsWith('/api/night/') || url.pathname.startsWith('/ws/night/')) {
+      const origin = request.headers.get('Origin');
+      if (origin && origin !== url.origin) return new Response('Origin not allowed', { status: 403 });
+      if (request.method === 'GET' && url.pathname === '/api/night/games') {
+        const disabled = (env.NIGHT_DISABLED_GAMES ?? '').split(',').map(s => s.trim());
+        return Response.json({ enabled: Object.keys(NIGHT_GAMES).filter(game => !disabled.includes('*') && !disabled.includes(game)) });
+      }
+      if (request.method === 'POST' && url.pathname === '/api/night/rooms') {
+        const guard = env.NIGHT_ROOM.get(env.NIGHT_ROOM.idFromName('__allocation__'));
+        const limited = await guard.fetch('https://room/allocate-rate', { method: 'POST', headers: { 'X-Client-Address': request.headers.get('CF-Connecting-IP') ?? 'unknown' } });
+        if (!limited.ok) return Response.json({ error: 'Too many room requests. Please wait.' }, { status: 429 });
+        if (Number(request.headers.get('Content-Length') ?? 0) > 16384) return new Response('Request too large', { status: 413 });
+        let body: Record<string, unknown>;
+        try { const raw = await request.text(); if (raw.length > 16384) return new Response('Request too large', { status: 413 }); body = JSON.parse(raw) as Record<string, unknown>; if (!body || typeof body !== 'object' || Array.isArray(body)) throw Error(); }
+        catch { return Response.json({ error: 'Invalid JSON' }, { status: 400 }); }
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const bytes = crypto.getRandomValues(new Uint8Array(6));
+          const roomCode = Array.from(bytes, b => ROOM_CODE_ALPHABET[b % ROOM_CODE_ALPHABET.length]).join('');
+          const stub = env.NIGHT_ROOM.get(env.NIGHT_ROOM.idFromName(roomCode));
+          const result = await stub.fetch('https://room/init', { method: 'POST', body: JSON.stringify({ ...body, roomCode }) });
+          if (result.status !== 409) return privateResponse(result);
+        }
+        return Response.json({ error: 'Could not allocate room' }, { status: 503 });
+      }
+      const match = url.pathname.match(/^\/(api\/night\/rooms|ws\/night)\/([A-Z]{6})(?:\/(state))?$/i);
+      if (match) {
+        const code = match[2].toUpperCase();
+        const stub = env.NIGHT_ROOM.get(env.NIGHT_ROOM.idFromName(code));
+        const endpoint = match[1].startsWith('ws') ? '/ws' : match[3] ? '/state' : '/exists';
+        return privateResponse(await stub.fetch(new Request('https://room' + endpoint, request)));
+      }
+      return new Response('Not found', { status: 404 });
+    }
 
     if (request.method === "POST" && url.pathname === "/api/rooms") {
       return createRoom(request, env);

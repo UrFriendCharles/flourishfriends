@@ -25,6 +25,7 @@ export function PlatformHome({ onFlagGame, onClub, onJoinRoom, onThreeCities }: 
         </div>
 
         <div className="flex w-full flex-col gap-3">
+          <a href="/games" className="w-full rounded-2xl border border-gold-400/40 bg-gradient-to-r from-gold-500/20 to-gold-500/5 px-6 py-5 text-left transition active:scale-95"><div className="text-xl font-black">🎉 Game Night</div><div className="mt-0.5 text-sm text-slate-400">Party favourites, cards and clever challenges. Find your next game.</div></a>
           <button
             onClick={onFlagGame}
             className="w-full rounded-2xl border border-sky-400/40 bg-gradient-to-r from-sky-500/20 to-sky-500/5 px-6 py-5 text-left transition active:scale-95"

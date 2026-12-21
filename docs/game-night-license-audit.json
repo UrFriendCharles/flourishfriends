@@ -1,0 +1,165 @@
+[
+  {
+    "repo": "dicebear/dicebear",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "branch": "11.x",
+    "updated": "2026-12-21T17:47:50Z",
+    "url": "https://github.com/dicebear/dicebear"
+  },
+  {
+    "repo": "ultimate-ttt/ultimate-ttt",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "branch": "main",
+    "updated": "2021-09-11T09:00:00Z",
+    "url": "https://github.com/ultimate-ttt/ultimate-ttt"
+  },
+  {
+    "repo": "kenrick95/c4",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "branch": "master",
+    "updated": "2026-12-10T09:30:45Z",
+    "url": "https://github.com/kenrick95/c4"
+  },
+  {
+    "repo": "caleb531/connect-four",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "branch": "main",
+    "updated": "2026-12-21T19:43:16Z",
+    "url": "https://github.com/caleb531/connect-four"
+  },
+  {
+    "repo": "goldfire/pokersolver",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "branch": "master",
+    "updated": "2022-02-21T19:34:00Z",
+    "url": "https://github.com/goldfire/pokersolver"
+  },
+  {
+    "repo": "mitch-b/typedeck",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "branch": "master",
+    "updated": "2024-04-10T03:00:59Z",
+    "url": "https://github.com/mitch-b/typedeck"
+  },
+  {
+    "repo": "AustinGabriel/Public-Domain-and-CC0-Playing-Cards",
+    "license": {
+      "key": "cc0-1.0",
+      "name": "Creative Commons Zero v1.0 Universal",
+      "spdx_id": "CC0-1.0",
+      "url": "https://api.github.com/licenses/cc0-1.0",
+      "node_id": "MDc6TGljZW5zZTY="
+    },
+    "branch": "main",
+    "updated": "2026-09-17T19:10:32Z",
+    "url": "https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards"
+  },
+  {
+    "repo": "PaoloConteDev/OpenCodenames",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "branch": "main",
+    "updated": "2026-10-26T08:37:04Z",
+    "url": "https://github.com/PaoloConteDev/OpenCodenames"
+  },
+  {
+    "repo": "arsterliu/imposter-game-generator",
+    "license": {
+      "key": "apache-2.0",
+      "name": "Apache License 2.0",
+      "spdx_id": "Apache-2.0",
+      "url": "https://api.github.com/licenses/apache-2.0",
+      "node_id": "MDc6TGljZW5zZTI="
+    },
+    "branch": "main",
+    "updated": "2026-01-04T03:24:02Z",
+    "url": "https://github.com/arsterliu/imposter-game-generator"
+  },
+  {
+    "repo": "tannerkrewson/spyfall",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "branch": "main",
+    "updated": "2026-11-26T22:11:25Z",
+    "url": "https://github.com/tannerkrewson/spyfall"
+  },
+  {
+    "repo": "zapulam/ClueCrew",
+    "license": null,
+    "branch": "main",
+    "updated": "2026-12-19T00:25:06Z",
+    "url": "https://github.com/zapulam/ClueCrew"
+  },
+  {
+    "repo": "codefoxut/revelry",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "branch": "main",
+    "updated": "2026-12-15T17:23:46Z",
+    "url": "https://github.com/codefoxut/revelry"
+  },
+  {
+    "repo": "boardgameio/boardgame.io",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    },
+    "branch": "main",
+    "updated": "2026-10-30T14:58:52Z",
+    "url": "https://github.com/boardgameio/boardgame.io"
+  }
+]

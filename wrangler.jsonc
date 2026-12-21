@@ -3,6 +3,7 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-07-01",
   "workers_dev": true,
+  "vars": { "NIGHT_DISABLED_GAMES": "quips,read-my-mind,think-alike,colour-clues,spymaster,cover-blown,poker,blackjack,cheat,bust-or-stay,who-is-it,four-in-a-row,ultimate-tic-tac-toe" },
   "routes": [
     { "pattern": "flourishfriends.com", "custom_domain": true },
     { "pattern": "www.flourishfriends.com", "custom_domain": true }
@@ -19,11 +20,13 @@
     "bindings": [
       { "name": "GAME_ROOM", "class_name": "GameRoom" },
       // 0.5% Club rooms — same room-code space, its own state machine
-      { "name": "CLUB_ROOM", "class_name": "ClubRoom" }
+      { "name": "CLUB_ROOM", "class_name": "ClubRoom" },
+      { "name": "NIGHT_ROOM", "class_name": "NightRoom" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["GameRoom"] },
-    { "tag": "v2", "new_sqlite_classes": ["ClubRoom"] }
+    { "tag": "v2", "new_sqlite_classes": ["ClubRoom"] },
+    { "tag": "v3", "new_sqlite_classes": ["NightRoom"] }
   ]
 }
