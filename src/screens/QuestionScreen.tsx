@@ -1,3 +1,4 @@
+import { CityClues } from "../components/CityClues";
 import { useEffect, useState } from "react";
 import type { Country, GameSettings, HintKey, Player, Question } from "../types";
 import { AnswerGrid } from "../components/AnswerGrid";
@@ -119,11 +120,11 @@ export function QuestionScreen(props: Props) {
         )
       )}
 
-      <FlagDisplay
+      {question.kind === "cities" && question.cities ? <CityClues cities={question.cities} /> : (<FlagDisplay
         src={question.flagImage}
         className="my-1"
         plain={question.silhouette ?? false}
-      />
+      />)}
 
       {isTyped ? (
         <input
@@ -132,7 +133,7 @@ export function QuestionScreen(props: Props) {
           onKeyDown={(e) => {
             if (e.key === "Enter" && pendingAnswer) onLockIn(pendingAnswer);
           }}
-          placeholder={settings.collection === "usStates" ? "Type the state…" : "Type the country…"}
+          placeholder={(settings.collection === "usStates" || settings.collection === "usCities") ? "Type the state…" : "Type the country…"}
           autoFocus
           autoComplete="off"
           autoCorrect="off"
@@ -161,7 +162,7 @@ export function QuestionScreen(props: Props) {
         {pendingAnswer ? "🔒 Lock It In!" : isTyped ? "Type your answer…" : "Pick an answer…"}
       </button>
 
-      {(settings.hintsEnabled || question.kind === "shape") && !isTieBreaker && (
+      {(question.kind !== "cities" && (settings.hintsEnabled || question.kind === "shape")) && !isTieBreaker && (
         <HintPanel
           country={country}
           revealed={hintsRevealed}

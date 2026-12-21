@@ -64,6 +64,7 @@ const MODES = new Set<string>(["classic", "learning"]);
 const COLLECTIONS = new Set<string>([
   "world",
   "usStates",
+  "usCities",
   "usCapitals",
   "worldCapitals",
   "worldShapes",
@@ -128,6 +129,8 @@ export function collectionLabel(collection: Collection): string {
   switch (collection) {
     case "usStates":
       return "US state flags";
+    case "usCities":
+      return "Three Cities";
     case "usCapitals":
       return "state capitals";
     case "worldCapitals":

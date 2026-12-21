@@ -29,7 +29,7 @@ export const allEntries: Country[] = [...countries, ...usStates];
 export function collectionEntries(collection: Collection): Country[] {
   // usStates/usCapitals quiz the same 50 states (flags vs. capitals);
   // world/worldCapitals/worldShapes quiz the same countries; everything spans both packs.
-  if (collection === "usStates" || collection === "usCapitals") return usStates;
+  if (collection === "usCities" || collection === "usStates" || collection === "usCapitals") return usStates;
   if (collection === "everything") return allEntries;
   return countries;
 }

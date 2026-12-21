@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import type { GameSettings, HighScoreEntry, HintKey } from "./types";
 import { countryById } from "./data/countries";
 import {
+  DEFAULT_SETTINGS,
   activePlayer,
   answerKey,
   currentQuestion,
@@ -19,6 +20,8 @@ import {
   addHistory,
   addMissedFlags,
   clearSavedGame,
+  loadSettings,
+  saveSettings,
   loadSavedGame,
   saveGame,
 } from "./storage/localStore";
@@ -123,8 +126,8 @@ export default function App() {
   const [tvNotice, setTvNotice] = useState<string | null>(null);
   const [clubNotice, setClubNotice] = useState<string | null>(null);
   const [clubSettings, setClubSettings] = useState<ClubSettings | null>(null);
-  // "picker" = the platform home (§54); "flag" = inside the flag quiz
-  const [gameArea, setGameArea] = useState<"picker" | "flag">("picker");
+  // Each quiz entry shares the solo and room engine.
+  const [gameArea, setGameArea] = useState<"picker" | "flag" | "cities">("picker");
   const [hasSavedGame, setHasSavedGame] = useState(() => loadSavedGame() !== null);
   const recordedFinishRef = useRef<number | null>(null);
 
@@ -411,7 +414,15 @@ export default function App() {
       if (gameArea === "picker") {
         return (
           <PlatformHome
-            onFlagGame={() => setGameArea("flag")}
+            onFlagGame={() => {
+              const settings = { ...DEFAULT_SETTINGS, ...loadSettings() };
+              saveSettings({ ...settings, collection: settings.collection === "usCities" ? "world" : settings.collection });
+              setGameArea("flag");
+            }}
+            onThreeCities={() => {
+              saveSettings({ ...DEFAULT_SETTINGS, ...loadSettings(), collection: "usCities", hintsEnabled: false, hintGuessRound: false, mode: "classic", answerStyle: "choices" });
+              setGameArea("cities");
+            }}
             onClub={() => {
               window.history.pushState(null, "", "/club");
               setRoute({ kind: "clubSetup" });
@@ -422,6 +433,7 @@ export default function App() {
       }
       return (
         <HomeScreen
+          threeCities={gameArea === "cities"}
           hasSavedGame={hasSavedGame}
           onSwitchGame={() => setGameArea("picker")}
           onStart={() => dispatch({ type: "NAVIGATE", screen: "playerSetup" })}

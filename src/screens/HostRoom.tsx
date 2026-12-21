@@ -1,3 +1,4 @@
+import { CityClues } from "../components/CityClues";
 import { useState } from "react";
 import { useRoomSocket } from "../hooks/useRoomSocket";
 import { countryById } from "../data/countries";
@@ -189,7 +190,7 @@ export function HostRoom({ roomCode, hostKey, onExit }: Props) {
           </div>
         )}
         <div className="flex flex-1 flex-col items-center justify-center gap-4 md:flex-row md:gap-10">
-          <img
+          {snapshot.question.kind === "cities" && snapshot.question.cities ? <CityClues cities={snapshot.question.cities} /> : (<img
             src={snapshot.question.flagImage}
             alt={snapshot.question.silhouette ? "Mystery state" : "Mystery flag"}
             className={`max-h-44 w-auto md:max-h-72 ${
@@ -197,7 +198,7 @@ export function HostRoom({ roomCode, hostKey, onExit }: Props) {
                 ? "drop-shadow-2xl"
                 : "rounded-xl border border-white/15 shadow-2xl"
             }`}
-          />
+          />)}
           <div className="grid w-full max-w-md grid-cols-1 gap-2.5 md:gap-3">
             {snapshot.question.choices.map((choice, i) => (
               <div

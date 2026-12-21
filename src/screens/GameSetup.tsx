@@ -81,9 +81,10 @@ export function GameSetup({ onStart, onBack, tv, headToHead, onStartHeadToHead, 
   // shapes is multiple-choice with hints always on (forced learning for point decay)
   const isCapitals =
     settings.collection === "usCapitals" || settings.collection === "worldCapitals";
+  const isCities = settings.collection === "usCities";
   const isEverything = settings.collection === "everything";
   const isShapes = settings.collection === "worldShapes";
-  const forced = tv || isCapitals || isEverything || isShapes;
+  const forced = tv || isCapitals || isEverything || isShapes || isCities;
 
   const toggleContinent = (c: Continent) =>
     set(
@@ -111,7 +112,9 @@ export function GameSetup({ onStart, onBack, tv, headToHead, onStartHeadToHead, 
     const tvOverride: Partial<GameSettings> = tv
       ? { answerStyle: "choices", mode: "classic", lifelinesEnabled: false }
       : {};
-    const final = { ...clean, ...capitalsOverride, ...shapesOverride, ...tvOverride };
+    const final = { ...clean, ...capitalsOverride, ...shapesOverride, ...tvOverride,
+      ...(isCities ? { answerStyle: "choices" as const, mode: "classic" as const, hintsEnabled: false, hintGuessRound: false } : {}),
+    };
     if (headToHead && onStartHeadToHead) {
       const trimmed = name.trim().slice(0, 20);
       if (!trimmed || creating) return;
@@ -143,7 +146,7 @@ export function GameSetup({ onStart, onBack, tv, headToHead, onStartHeadToHead, 
       {headToHead ? (
         <>
           <p className="-mt-2 text-xs text-slate-400">
-            Pick the rules, then send your friend a link. You both get the same flags at the same
+            Pick the rules, then send your friend a link. You both get the same questions at the same
             time on your own phones — fastest right answer wins!
           </p>
           <div>
@@ -172,6 +175,7 @@ export function GameSetup({ onStart, onBack, tv, headToHead, onStartHeadToHead, 
           [
             ["world", "🌍 World Flags"],
             ["usStates", "🇺🇸 US States"],
+            ["usCities", "🏙️ Three Cities"],
             ["usCapitals", "🏛️ State Capitals"],
             ["worldCapitals", "🌆 World Capitals"],
             ["worldShapes", "🗺️ Guess the Country"],
@@ -187,6 +191,7 @@ export function GameSetup({ onStart, onBack, tv, headToHead, onStartHeadToHead, 
           </Chip>
         ))}
       </Section>
+      {isCities && <p className="-mt-3 text-xs text-slate-400">Three cities, all shown at once. Guess their US state. No state capitals; 150 combinations across all 50 states. Difficulty changes the wrong answers.</p>}
       {settings.collection === "usCapitals" && (
         <p className="-mt-3 text-xs text-slate-400">
           Guess the capital from the state's shape. Easy names the state — Medium and Hard show
@@ -328,12 +333,12 @@ export function GameSetup({ onStart, onBack, tv, headToHead, onStartHeadToHead, 
         >
           ⚡ Speed Bonus {settings.speedBonusEnabled ? "On" : "Off"}
         </Chip>
-        {tv && (
+        {tv && !isCities && (
           <Chip active={settings.hintsEnabled} onClick={() => set("hintsEnabled", !settings.hintsEnabled)}>
             💡 Hints {settings.hintsEnabled ? "On" : "Off"}
           </Chip>
         )}
-        {tv && !headToHead && settings.hintsEnabled && (
+        {tv && !isCities && !headToHead && settings.hintsEnabled && (
           <Chip
             active={settings.hintGuessRound !== false}
             onClick={() => set("hintGuessRound", settings.hintGuessRound === false)}
@@ -342,7 +347,7 @@ export function GameSetup({ onStart, onBack, tv, headToHead, onStartHeadToHead, 
           </Chip>
         )}
       </Section>
-      {tv && settings.hintsEnabled && (
+      {tv && !isCities && settings.hintsEnabled && (
         <p className="-mt-3 text-xs text-slate-400">
           Players can reveal up to 4 hints per question on their own phone — each costs points
           (−5 / −10 / −15 / −20).{" "}

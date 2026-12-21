@@ -3,6 +3,7 @@ import { SiteFooter } from "../components/SiteFooter";
 
 interface Props {
   hasSavedGame: boolean;
+  threeCities?: boolean;
   onStart: () => void;
   onContinue: () => void;
   onHostTv: () => void;
@@ -17,6 +18,7 @@ interface Props {
 
 export function HomeScreen({
   hasSavedGame,
+  threeCities,
   onStart,
   onContinue,
   onHostTv,
@@ -43,11 +45,11 @@ export function HomeScreen({
           <h1 className="text-4xl font-black leading-tight">
             Flourish Friends
             <span className="mt-1 block bg-gradient-to-r from-sky-300 via-violet-300 to-rose-300 bg-clip-text text-transparent">
-              Flag Quiz
+              {threeCities ? "Three Cities" : "Flag Quiz"}
             </span>
           </h1>
           <p className="mt-3 text-sm text-slate-400">
-            Guess the country. Beat your friends. Learn the world.
+            {threeCities ? "Three cities, all at once. Guess their state. Play solo or with friends." : "Guess the country. Beat your friends. Learn the world."}
           </p>
         </div>
 

@@ -1,3 +1,4 @@
+import { CityClues } from "../components/CityClues";
 import type { Country, Player, Question } from "../types";
 import { flagUrl } from "../data/countries";
 import { AnswerGrid } from "../components/AnswerGrid";
@@ -66,7 +67,7 @@ export function AnswerReveal({
         )}
       </div>
 
-      <FlagDisplay src={question.flagImage} plain={question.silhouette ?? false} />
+      {question.kind === "cities" && question.cities ? <CityClues cities={question.cities} /> : (<FlagDisplay src={question.flagImage} plain={question.silhouette ?? false} />)}
 
       {question.kind === "shape" && (
         <div className="flex items-center justify-center gap-2 animate-slide-up">

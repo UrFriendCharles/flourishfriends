@@ -1,0 +1,1352 @@
+[
+  {
+    "id": "cities-01-1",
+    "state": "Alabama",
+    "cities": [
+      "Florence",
+      "Decatur",
+      "Birmingham"
+    ]
+  },
+  {
+    "id": "cities-01-2",
+    "state": "Alabama",
+    "cities": [
+      "Madison",
+      "Troy",
+      "Tuscaloosa"
+    ]
+  },
+  {
+    "id": "cities-01-3",
+    "state": "Alabama",
+    "cities": [
+      "Athens",
+      "Greenville",
+      "Mobile"
+    ]
+  },
+  {
+    "id": "cities-02-1",
+    "state": "Alaska",
+    "cities": [
+      "Palmer",
+      "Houston",
+      "Anchorage"
+    ]
+  },
+  {
+    "id": "cities-02-2",
+    "state": "Alaska",
+    "cities": [
+      "Cordova",
+      "Valdez",
+      "Fairbanks"
+    ]
+  },
+  {
+    "id": "cities-02-3",
+    "state": "Alaska",
+    "cities": [
+      "Homer",
+      "Seward",
+      "Ketchikan"
+    ]
+  },
+  {
+    "id": "cities-03-1",
+    "state": "Arizona",
+    "cities": [
+      "Glendale",
+      "Peoria",
+      "Tucson"
+    ]
+  },
+  {
+    "id": "cities-03-2",
+    "state": "Arizona",
+    "cities": [
+      "Florence",
+      "Superior",
+      "Flagstaff"
+    ]
+  },
+  {
+    "id": "cities-03-3",
+    "state": "Arizona",
+    "cities": [
+      "Surprise",
+      "Chandler",
+      "Sedona"
+    ]
+  },
+  {
+    "id": "cities-04-1",
+    "state": "Arkansas",
+    "cities": [
+      "Benton",
+      "Bryant",
+      "Fayetteville"
+    ]
+  },
+  {
+    "id": "cities-04-2",
+    "state": "Arkansas",
+    "cities": [
+      "Camden",
+      "Magnolia",
+      "Bentonville"
+    ]
+  },
+  {
+    "id": "cities-04-3",
+    "state": "Arkansas",
+    "cities": [
+      "Conway",
+      "Rogers",
+      "Jonesboro"
+    ]
+  },
+  {
+    "id": "cities-05-1",
+    "state": "California",
+    "cities": [
+      "Richmond",
+      "Concord",
+      "San Diego"
+    ]
+  },
+  {
+    "id": "cities-05-2",
+    "state": "California",
+    "cities": [
+      "Ontario",
+      "Corona",
+      "San Francisco"
+    ]
+  },
+  {
+    "id": "cities-05-3",
+    "state": "California",
+    "cities": [
+      "Burbank",
+      "Riverside",
+      "Los Angeles"
+    ]
+  },
+  {
+    "id": "cities-06-1",
+    "state": "Colorado",
+    "cities": [
+      "Aurora",
+      "Lakewood",
+      "Boulder"
+    ]
+  },
+  {
+    "id": "cities-06-2",
+    "state": "Colorado",
+    "cities": [
+      "Montrose",
+      "Delta",
+      "Durango"
+    ]
+  },
+  {
+    "id": "cities-06-3",
+    "state": "Colorado",
+    "cities": [
+      "Pueblo",
+      "Longmont",
+      "Colorado Springs"
+    ]
+  },
+  {
+    "id": "cities-07-1",
+    "state": "Connecticut",
+    "cities": [
+      "Bristol",
+      "Milford",
+      "Naugatuck"
+    ]
+  },
+  {
+    "id": "cities-07-2",
+    "state": "Connecticut",
+    "cities": [
+      "Manchester",
+      "New London",
+      "Torrington"
+    ]
+  },
+  {
+    "id": "cities-07-3",
+    "state": "Connecticut",
+    "cities": [
+      "Norwich",
+      "Derby",
+      "Meriden"
+    ]
+  },
+  {
+    "id": "cities-08-1",
+    "state": "Delaware",
+    "cities": [
+      "Newark",
+      "Milford",
+      "Rehoboth Beach"
+    ]
+  },
+  {
+    "id": "cities-08-2",
+    "state": "Delaware",
+    "cities": [
+      "Seaford",
+      "New Castle",
+      "Rehoboth Beach"
+    ]
+  },
+  {
+    "id": "cities-08-3",
+    "state": "Delaware",
+    "cities": [
+      "Harrington",
+      "Lewes",
+      "Delaware City"
+    ]
+  },
+  {
+    "id": "cities-09-1",
+    "state": "Florida",
+    "cities": [
+      "Hollywood",
+      "Melbourne",
+      "Miami"
+    ]
+  },
+  {
+    "id": "cities-09-2",
+    "state": "Florida",
+    "cities": [
+      "Venice",
+      "Plantation",
+      "Orlando"
+    ]
+  },
+  {
+    "id": "cities-09-3",
+    "state": "Florida",
+    "cities": [
+      "Sanford",
+      "Largo",
+      "Daytona Beach"
+    ]
+  },
+  {
+    "id": "cities-10-1",
+    "state": "Georgia",
+    "cities": [
+      "Albany",
+      "Rome",
+      "Warner Robins"
+    ]
+  },
+  {
+    "id": "cities-10-2",
+    "state": "Georgia",
+    "cities": [
+      "Dublin",
+      "Columbus",
+      "Statesboro"
+    ]
+  },
+  {
+    "id": "cities-10-3",
+    "state": "Georgia",
+    "cities": [
+      "Monroe",
+      "Valdosta",
+      "Athens"
+    ]
+  },
+  {
+    "id": "cities-11-1",
+    "state": "Hawaii",
+    "cities": [
+      "Pearl City",
+      "Mililani",
+      "Hilo"
+    ]
+  },
+  {
+    "id": "cities-11-2",
+    "state": "Hawaii",
+    "cities": [
+      "Wailuku",
+      "Kihei",
+      "Kailua"
+    ]
+  },
+  {
+    "id": "cities-11-3",
+    "state": "Hawaii",
+    "cities": [
+      "Waipahu",
+      "Kaneohe",
+      "Kahului"
+    ]
+  },
+  {
+    "id": "cities-12-1",
+    "state": "Idaho",
+    "cities": [
+      "Moscow",
+      "Montpelier",
+      "Idaho Falls"
+    ]
+  },
+  {
+    "id": "cities-12-2",
+    "state": "Idaho",
+    "cities": [
+      "Lewiston",
+      "Caldwell",
+      "Coeur d'Alene"
+    ]
+  },
+  {
+    "id": "cities-12-3",
+    "state": "Idaho",
+    "cities": [
+      "Preston",
+      "Blackfoot",
+      "Pocatello"
+    ]
+  },
+  {
+    "id": "cities-13-1",
+    "state": "Illinois",
+    "cities": [
+      "Aurora",
+      "Elgin",
+      "Chicago"
+    ]
+  },
+  {
+    "id": "cities-13-2",
+    "state": "Illinois",
+    "cities": [
+      "Decatur",
+      "Danville",
+      "Champaign"
+    ]
+  },
+  {
+    "id": "cities-13-3",
+    "state": "Illinois",
+    "cities": [
+      "Quincy",
+      "Alton",
+      "Peoria"
+    ]
+  },
+  {
+    "id": "cities-14-1",
+    "state": "Indiana",
+    "cities": [
+      "Franklin",
+      "Columbus",
+      "Fort Wayne"
+    ]
+  },
+  {
+    "id": "cities-14-2",
+    "state": "Indiana",
+    "cities": [
+      "Anderson",
+      "Marion",
+      "South Bend"
+    ]
+  },
+  {
+    "id": "cities-14-3",
+    "state": "Indiana",
+    "cities": [
+      "Richmond",
+      "New Albany",
+      "Terre Haute"
+    ]
+  },
+  {
+    "id": "cities-15-1",
+    "state": "Iowa",
+    "cities": [
+      "Clinton",
+      "Burlington",
+      "Cedar Rapids"
+    ]
+  },
+  {
+    "id": "cities-15-2",
+    "state": "Iowa",
+    "cities": [
+      "Waterloo",
+      "Marion",
+      "Dubuque"
+    ]
+  },
+  {
+    "id": "cities-15-3",
+    "state": "Iowa",
+    "cities": [
+      "Newton",
+      "Carroll",
+      "Sioux City"
+    ]
+  },
+  {
+    "id": "cities-16-1",
+    "state": "Kansas",
+    "cities": [
+      "Manhattan",
+      "Derby",
+      "Wichita"
+    ]
+  },
+  {
+    "id": "cities-16-2",
+    "state": "Kansas",
+    "cities": [
+      "Ottawa",
+      "Newton",
+      "Dodge City"
+    ]
+  },
+  {
+    "id": "cities-16-3",
+    "state": "Kansas",
+    "cities": [
+      "Liberal",
+      "Andover",
+      "Overland Park"
+    ]
+  },
+  {
+    "id": "cities-17-1",
+    "state": "Kentucky",
+    "cities": [
+      "Florence",
+      "Newport",
+      "Paducah"
+    ]
+  },
+  {
+    "id": "cities-17-2",
+    "state": "Kentucky",
+    "cities": [
+      "Richmond",
+      "Somerset",
+      "Owensboro"
+    ]
+  },
+  {
+    "id": "cities-17-3",
+    "state": "Kentucky",
+    "cities": [
+      "Danville",
+      "London",
+      "Hopkinsville"
+    ]
+  },
+  {
+    "id": "cities-18-1",
+    "state": "Louisiana",
+    "cities": [
+      "Monroe",
+      "Alexandria",
+      "New Orleans"
+    ]
+  },
+  {
+    "id": "cities-18-2",
+    "state": "Louisiana",
+    "cities": [
+      "Ruston",
+      "Minden",
+      "Shreveport"
+    ]
+  },
+  {
+    "id": "cities-18-3",
+    "state": "Louisiana",
+    "cities": [
+      "Hammond",
+      "Sulphur",
+      "Lafayette"
+    ]
+  },
+  {
+    "id": "cities-19-1",
+    "state": "Maine",
+    "cities": [
+      "Portland",
+      "Bath",
+      "Biddeford"
+    ]
+  },
+  {
+    "id": "cities-19-2",
+    "state": "Maine",
+    "cities": [
+      "Belfast",
+      "Sanford",
+      "Presque Isle"
+    ]
+  },
+  {
+    "id": "cities-19-3",
+    "state": "Maine",
+    "cities": [
+      "Saco",
+      "Calais",
+      "Lewiston"
+    ]
+  },
+  {
+    "id": "cities-20-1",
+    "state": "Maryland",
+    "cities": [
+      "Laurel",
+      "Westminster",
+      "Baltimore"
+    ]
+  },
+  {
+    "id": "cities-20-2",
+    "state": "Maryland",
+    "cities": [
+      "Rockville",
+      "Cumberland",
+      "Ocean City"
+    ]
+  },
+  {
+    "id": "cities-20-3",
+    "state": "Maryland",
+    "cities": [
+      "Frederick",
+      "Cambridge",
+      "Hagerstown"
+    ]
+  },
+  {
+    "id": "cities-21-1",
+    "state": "Massachusetts",
+    "cities": [
+      "Springfield",
+      "Plymouth",
+      "Worcester"
+    ]
+  },
+  {
+    "id": "cities-21-2",
+    "state": "Massachusetts",
+    "cities": [
+      "Salem",
+      "Lowell",
+      "Chicopee"
+    ]
+  },
+  {
+    "id": "cities-21-3",
+    "state": "Massachusetts",
+    "cities": [
+      "Quincy",
+      "Gloucester",
+      "New Bedford"
+    ]
+  },
+  {
+    "id": "cities-22-1",
+    "state": "Michigan",
+    "cities": [
+      "Troy",
+      "Midland",
+      "Traverse City"
+    ]
+  },
+  {
+    "id": "cities-22-2",
+    "state": "Michigan",
+    "cities": [
+      "Holland",
+      "Wyoming",
+      "Muskegon"
+    ]
+  },
+  {
+    "id": "cities-22-3",
+    "state": "Michigan",
+    "cities": [
+      "Jackson",
+      "Monroe",
+      "Kalamazoo"
+    ]
+  },
+  {
+    "id": "cities-23-1",
+    "state": "Minnesota",
+    "cities": [
+      "Rochester",
+      "Bloomington",
+      "Duluth"
+    ]
+  },
+  {
+    "id": "cities-23-2",
+    "state": "Minnesota",
+    "cities": [
+      "Austin",
+      "Alexandria",
+      "Minneapolis"
+    ]
+  },
+  {
+    "id": "cities-23-3",
+    "state": "Minnesota",
+    "cities": [
+      "Winona",
+      "Mankato",
+      "Bemidji"
+    ]
+  },
+  {
+    "id": "cities-24-1",
+    "state": "Mississippi",
+    "cities": [
+      "Columbus",
+      "Greenville",
+      "Biloxi"
+    ]
+  },
+  {
+    "id": "cities-24-2",
+    "state": "Mississippi",
+    "cities": [
+      "Clinton",
+      "Oxford",
+      "Tupelo"
+    ]
+  },
+  {
+    "id": "cities-24-3",
+    "state": "Mississippi",
+    "cities": [
+      "Meridian",
+      "Laurel",
+      "Hattiesburg"
+    ]
+  },
+  {
+    "id": "cities-25-1",
+    "state": "Missouri",
+    "cities": [
+      "Columbia",
+      "Independence",
+      "St. Louis"
+    ]
+  },
+  {
+    "id": "cities-25-2",
+    "state": "Missouri",
+    "cities": [
+      "Springfield",
+      "Liberty",
+      "Branson"
+    ]
+  },
+  {
+    "id": "cities-25-3",
+    "state": "Missouri",
+    "cities": [
+      "Clinton",
+      "Chesterfield",
+      "Cape Girardeau"
+    ]
+  },
+  {
+    "id": "cities-26-1",
+    "state": "Montana",
+    "cities": [
+      "Hamilton",
+      "Laurel",
+      "Billings"
+    ]
+  },
+  {
+    "id": "cities-26-2",
+    "state": "Montana",
+    "cities": [
+      "Columbia Falls",
+      "Whitefish",
+      "Missoula"
+    ]
+  },
+  {
+    "id": "cities-26-3",
+    "state": "Montana",
+    "cities": [
+      "Livingston",
+      "Anaconda",
+      "Bozeman"
+    ]
+  },
+  {
+    "id": "cities-27-1",
+    "state": "Nebraska",
+    "cities": [
+      "Columbus",
+      "Fremont",
+      "Omaha"
+    ]
+  },
+  {
+    "id": "cities-27-2",
+    "state": "Nebraska",
+    "cities": [
+      "Norfolk",
+      "Lexington",
+      "Kearney"
+    ]
+  },
+  {
+    "id": "cities-27-3",
+    "state": "Nebraska",
+    "cities": [
+      "Hastings",
+      "Alliance",
+      "Scottsbluff"
+    ]
+  },
+  {
+    "id": "cities-28-1",
+    "state": "Nevada",
+    "cities": [
+      "Henderson",
+      "Mesquite",
+      "Las Vegas"
+    ]
+  },
+  {
+    "id": "cities-28-2",
+    "state": "Nevada",
+    "cities": [
+      "Fallon",
+      "Fernley",
+      "Reno"
+    ]
+  },
+  {
+    "id": "cities-28-3",
+    "state": "Nevada",
+    "cities": [
+      "Wells",
+      "Ely",
+      "Winnemucca"
+    ]
+  },
+  {
+    "id": "cities-29-1",
+    "state": "New Hampshire",
+    "cities": [
+      "Berlin",
+      "Franklin",
+      "Nashua"
+    ]
+  },
+  {
+    "id": "cities-29-2",
+    "state": "New Hampshire",
+    "cities": [
+      "Claremont",
+      "Portsmouth",
+      "Nashua"
+    ]
+  },
+  {
+    "id": "cities-29-3",
+    "state": "New Hampshire",
+    "cities": [
+      "Dover",
+      "Rochester",
+      "Laconia"
+    ]
+  },
+  {
+    "id": "cities-30-1",
+    "state": "New Jersey",
+    "cities": [
+      "Newark",
+      "Bridgeton",
+      "Atlantic City"
+    ]
+  },
+  {
+    "id": "cities-30-2",
+    "state": "New Jersey",
+    "cities": [
+      "Elizabeth",
+      "Plainfield",
+      "Hoboken"
+    ]
+  },
+  {
+    "id": "cities-30-3",
+    "state": "New Jersey",
+    "cities": [
+      "Burlington",
+      "Millville",
+      "Jersey City"
+    ]
+  },
+  {
+    "id": "cities-31-1",
+    "state": "New Mexico",
+    "cities": [
+      "Las Vegas",
+      "Clovis",
+      "Albuquerque"
+    ]
+  },
+  {
+    "id": "cities-31-2",
+    "state": "New Mexico",
+    "cities": [
+      "Artesia",
+      "Carlsbad",
+      "Roswell"
+    ]
+  },
+  {
+    "id": "cities-31-3",
+    "state": "New Mexico",
+    "cities": [
+      "Grants",
+      "Deming",
+      "Las Cruces"
+    ]
+  },
+  {
+    "id": "cities-32-1",
+    "state": "New York",
+    "cities": [
+      "Rochester",
+      "Troy",
+      "Schenectady"
+    ]
+  },
+  {
+    "id": "cities-32-2",
+    "state": "New York",
+    "cities": [
+      "Rome",
+      "Watertown",
+      "Syracuse"
+    ]
+  },
+  {
+    "id": "cities-32-3",
+    "state": "New York",
+    "cities": [
+      "Auburn",
+      "Kingston",
+      "Niagara Falls"
+    ]
+  },
+  {
+    "id": "cities-33-1",
+    "state": "North Carolina",
+    "cities": [
+      "Greenville",
+      "Concord",
+      "Winston-Salem"
+    ]
+  },
+  {
+    "id": "cities-33-2",
+    "state": "North Carolina",
+    "cities": [
+      "Burlington",
+      "Monroe",
+      "Fayetteville"
+    ]
+  },
+  {
+    "id": "cities-33-3",
+    "state": "North Carolina",
+    "cities": [
+      "Jacksonville",
+      "Wilson",
+      "Winston-Salem"
+    ]
+  },
+  {
+    "id": "cities-34-1",
+    "state": "North Dakota",
+    "cities": [
+      "West Fargo",
+      "Valley City",
+      "Fargo"
+    ]
+  },
+  {
+    "id": "cities-34-2",
+    "state": "North Dakota",
+    "cities": [
+      "Dickinson",
+      "Jamestown",
+      "Grand Forks"
+    ]
+  },
+  {
+    "id": "cities-34-3",
+    "state": "North Dakota",
+    "cities": [
+      "Devils Lake",
+      "Wahpeton",
+      "Minot"
+    ]
+  },
+  {
+    "id": "cities-35-1",
+    "state": "Ohio",
+    "cities": [
+      "Springfield",
+      "Dayton",
+      "Cuyahoga Falls"
+    ]
+  },
+  {
+    "id": "cities-35-2",
+    "state": "Ohio",
+    "cities": [
+      "Hamilton",
+      "Lancaster",
+      "Cincinnati"
+    ]
+  },
+  {
+    "id": "cities-35-3",
+    "state": "Ohio",
+    "cities": [
+      "Newark",
+      "Portsmouth",
+      "Toledo"
+    ]
+  },
+  {
+    "id": "cities-36-1",
+    "state": "Oklahoma",
+    "cities": [
+      "Norman",
+      "Clinton",
+      "Tulsa"
+    ]
+  },
+  {
+    "id": "cities-36-2",
+    "state": "Oklahoma",
+    "cities": [
+      "Edmond",
+      "Duncan",
+      "Broken Arrow"
+    ]
+  },
+  {
+    "id": "cities-36-3",
+    "state": "Oklahoma",
+    "cities": [
+      "Miami",
+      "Durant",
+      "Stillwater"
+    ]
+  },
+  {
+    "id": "cities-37-1",
+    "state": "Oregon",
+    "cities": [
+      "Springfield",
+      "Albany",
+      "Corvallis"
+    ]
+  },
+  {
+    "id": "cities-37-2",
+    "state": "Oregon",
+    "cities": [
+      "Milwaukie",
+      "Newport",
+      "Eugene"
+    ]
+  },
+  {
+    "id": "cities-37-3",
+    "state": "Oregon",
+    "cities": [
+      "Ashland",
+      "Medford",
+      "Bend"
+    ]
+  },
+  {
+    "id": "cities-38-1",
+    "state": "Pennsylvania",
+    "cities": [
+      "Bethlehem",
+      "Chester",
+      "Wilkes-Barre"
+    ]
+  },
+  {
+    "id": "cities-38-2",
+    "state": "Pennsylvania",
+    "cities": [
+      "Lancaster",
+      "York",
+      "Pittsburgh"
+    ]
+  },
+  {
+    "id": "cities-38-3",
+    "state": "Pennsylvania",
+    "cities": [
+      "Reading",
+      "Easton",
+      "Scranton"
+    ]
+  },
+  {
+    "id": "cities-39-1",
+    "state": "Rhode Island",
+    "cities": [
+      "Warwick",
+      "Cranston",
+      "Newport"
+    ]
+  },
+  {
+    "id": "cities-39-2",
+    "state": "Rhode Island",
+    "cities": [
+      "Woonsocket",
+      "Central Falls",
+      "Pawtucket"
+    ]
+  },
+  {
+    "id": "cities-39-3",
+    "state": "Rhode Island",
+    "cities": [
+      "East Providence",
+      "Warwick",
+      "Cranston"
+    ]
+  },
+  {
+    "id": "cities-40-1",
+    "state": "South Carolina",
+    "cities": [
+      "Florence",
+      "Greenville",
+      "Hilton Head Island"
+    ]
+  },
+  {
+    "id": "cities-40-2",
+    "state": "South Carolina",
+    "cities": [
+      "Sumter",
+      "Greenwood",
+      "Myrtle Beach"
+    ]
+  },
+  {
+    "id": "cities-40-3",
+    "state": "South Carolina",
+    "cities": [
+      "Anderson",
+      "Rock Hill",
+      "Spartanburg"
+    ]
+  },
+  {
+    "id": "cities-41-1",
+    "state": "South Dakota",
+    "cities": [
+      "Aberdeen",
+      "Madison",
+      "Sioux Falls"
+    ]
+  },
+  {
+    "id": "cities-41-2",
+    "state": "South Dakota",
+    "cities": [
+      "Yankton",
+      "Mitchell",
+      "Rapid City"
+    ]
+  },
+  {
+    "id": "cities-41-3",
+    "state": "South Dakota",
+    "cities": [
+      "Huron",
+      "Brookings",
+      "Deadwood"
+    ]
+  },
+  {
+    "id": "cities-42-1",
+    "state": "Tennessee",
+    "cities": [
+      "Franklin",
+      "Columbia",
+      "Gatlinburg"
+    ]
+  },
+  {
+    "id": "cities-42-2",
+    "state": "Tennessee",
+    "cities": [
+      "Jackson",
+      "Cleveland",
+      "Chattanooga"
+    ]
+  },
+  {
+    "id": "cities-42-3",
+    "state": "Tennessee",
+    "cities": [
+      "Bristol",
+      "Cookeville",
+      "Chattanooga"
+    ]
+  },
+  {
+    "id": "cities-43-1",
+    "state": "Texas",
+    "cities": [
+      "Arlington",
+      "Garland",
+      "Houston"
+    ]
+  },
+  {
+    "id": "cities-43-2",
+    "state": "Texas",
+    "cities": [
+      "Paris",
+      "Athens",
+      "San Angelo"
+    ]
+  },
+  {
+    "id": "cities-43-3",
+    "state": "Texas",
+    "cities": [
+      "Midland",
+      "Odessa",
+      "San Antonio"
+    ]
+  },
+  {
+    "id": "cities-44-1",
+    "state": "Utah",
+    "cities": [
+      "Washington",
+      "Hurricane",
+      "Provo"
+    ]
+  },
+  {
+    "id": "cities-44-2",
+    "state": "Utah",
+    "cities": [
+      "Logan",
+      "Richfield",
+      "Ogden"
+    ]
+  },
+  {
+    "id": "cities-44-3",
+    "state": "Utah",
+    "cities": [
+      "Vernal",
+      "Price",
+      "Moab"
+    ]
+  },
+  {
+    "id": "cities-45-1",
+    "state": "Vermont",
+    "cities": [
+      "Burlington",
+      "Newport",
+      "Rutland"
+    ]
+  },
+  {
+    "id": "cities-45-2",
+    "state": "Vermont",
+    "cities": [
+      "Milton",
+      "Colchester",
+      "Saint Albans"
+    ]
+  },
+  {
+    "id": "cities-45-3",
+    "state": "Vermont",
+    "cities": [
+      "Winooski",
+      "Vergennes",
+      "Essex Junction"
+    ]
+  },
+  {
+    "id": "cities-46-1",
+    "state": "Virginia",
+    "cities": [
+      "Franklin",
+      "Alexandria",
+      "Newport News"
+    ]
+  },
+  {
+    "id": "cities-46-2",
+    "state": "Virginia",
+    "cities": [
+      "Fairfax",
+      "Winchester",
+      "Virginia Beach"
+    ]
+  },
+  {
+    "id": "cities-46-3",
+    "state": "Virginia",
+    "cities": [
+      "Salem",
+      "Bristol",
+      "Harrisonburg"
+    ]
+  },
+  {
+    "id": "cities-47-1",
+    "state": "Washington",
+    "cities": [
+      "Vancouver",
+      "Auburn",
+      "Seattle"
+    ]
+  },
+  {
+    "id": "cities-47-2",
+    "state": "Washington",
+    "cities": [
+      "Pasco",
+      "Kennewick",
+      "Spokane"
+    ]
+  },
+  {
+    "id": "cities-47-3",
+    "state": "Washington",
+    "cities": [
+      "Richland",
+      "Everett",
+      "Tacoma"
+    ]
+  },
+  {
+    "id": "cities-48-1",
+    "state": "West Virginia",
+    "cities": [
+      "Princeton",
+      "Lewisburg",
+      "Beckley"
+    ]
+  },
+  {
+    "id": "cities-48-2",
+    "state": "West Virginia",
+    "cities": [
+      "Huntington",
+      "Bridgeport",
+      "Wheeling"
+    ]
+  },
+  {
+    "id": "cities-48-3",
+    "state": "West Virginia",
+    "cities": [
+      "Fairmont",
+      "Martinsburg",
+      "Parkersburg"
+    ]
+  },
+  {
+    "id": "cities-49-1",
+    "state": "Wisconsin",
+    "cities": [
+      "Superior",
+      "Monroe",
+      "Milwaukee"
+    ]
+  },
+  {
+    "id": "cities-49-2",
+    "state": "Wisconsin",
+    "cities": [
+      "Hudson",
+      "New Berlin",
+      "Green Bay"
+    ]
+  },
+  {
+    "id": "cities-49-3",
+    "state": "Wisconsin",
+    "cities": [
+      "Beloit",
+      "Appleton",
+      "Oshkosh"
+    ]
+  },
+  {
+    "id": "cities-50-1",
+    "state": "Wyoming",
+    "cities": [
+      "Buffalo",
+      "Douglas",
+      "Casper"
+    ]
+  },
+  {
+    "id": "cities-50-2",
+    "state": "Wyoming",
+    "cities": [
+      "Lander",
+      "Riverton",
+      "Laramie"
+    ]
+  },
+  {
+    "id": "cities-50-3",
+    "state": "Wyoming",
+    "cities": [
+      "Powell",
+      "Worland",
+      "Cody"
+    ]
+  }
+]

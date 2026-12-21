@@ -8,6 +8,7 @@ import {
   stateShapeUrl,
   usStates,
 } from "../data/countries";
+import cityBank from "../data/threeCities.json";
 import { CAPITAL_TRAPS } from "../data/capitalTraps";
 import { greetingFor } from "../data/greetings";
 import { capitalHintText, postalCode, stateFacts } from "../data/placeFacts";
@@ -266,12 +267,35 @@ function generateEverything(
   );
 }
 
+/** Shuffle each state once before allowing another set for that state. */
+function generateCityQuestions(count: number, difficulty: Difficulty, exclude = new Set<string>(), prefix = "q"): Question[] {
+  const groups = shuffle(usStates.filter(s => !exclude.has(s.id))).map(state => ({
+    state, sets: shuffle(cityBank.filter(q => q.state === state.country)),
+  }));
+  const questions: Question[] = [];
+  for (let round = 0; round < 3; round++) {
+    for (const { state, sets } of groups) {
+      const entry = sets[round];
+      if (!entry || questions.length >= count) continue;
+      questions.push({
+        id: `${prefix}-${entry.id}`, countryId: state.id, flagImage: "",
+        kind: "cities", cities: entry.cities as [string, string, string],
+        prompt: "Three cities. Which US state?", correctAnswer: state.country,
+        choices: shuffle([state.country, ...pickDistractors(usStates, state, difficulty)]),
+        hints: [],
+      });
+    }
+  }
+  return questions;
+}
+
 export function generateQuestions(
   count: number,
   difficulty: Difficulty,
   continents: Continent[],
   collection: Collection
 ): Question[] {
+  if (collection === "usCities") return generateCityQuestions(count, difficulty);
   if (collection === "everything") return generateEverything(count, difficulty);
   const dataset = collectionEntries(collection);
   // capitals difficulty comes from naming + distractors, not which states appear
@@ -349,6 +373,7 @@ function roomHints(country: Country, kind: Question["kind"], correctAnswer: stri
 /** Attach baked hint lines to each question, for TV rooms (host-side only). */
 export function withRoomHints(questions: Question[]): Question[] {
   return questions.map((q) => {
+    if (q.kind === "cities") return { ...q, hints: [] };
     const country = countryById.get(q.countryId);
     return country ? { ...q, hints: roomHints(country, q.kind, q.correctAnswer) } : q;
   });
@@ -362,6 +387,10 @@ export function generateTieBreakerQuestions(
   collection: Collection,
   count: number
 ): Question[] {
+  if (collection === "usCities") {
+    const remaining = usStates.filter(s => !usedCountryIds.has(s.id));
+    return generateCityQuestions(count, difficulty, remaining.length >= count ? usedCountryIds : new Set(), "tb");
+  }
   if (collection === "everything") {
     return generateEverything(count, difficulty, usedCountryIds, "tb");
   }

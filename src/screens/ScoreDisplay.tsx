@@ -65,7 +65,9 @@ export function ScoreDisplay({ shareId, payload, onHome }: Props) {
   const chips = [
     share.collection === "usStates"
       ? "🇺🇸 US states"
-      : share.collection === "usCapitals"
+      : share.collection === "usCities"
+        ? "🏙️ Three Cities"
+        : share.collection === "usCapitals"
         ? "🏛️ State capitals"
         : share.collection === "worldCapitals"
           ? "🌆 World capitals"
