@@ -1,0 +1,11 @@
+# Board rules
+
+`boards.ts` is original dependency-free TypeScript shared by browser and Worker. It does not replace any room backend. `moveBoardGame` clones state, validates turn and move legality, and throws without changing the input on rejection. The authoritative room must authenticate a seat before calling it. `projectBoardGame` removes both secret identities and adds only the requesting player's identity. TV callers omit the seat.
+
+The registry should use the slugs `tic-tac-toe`, `ultimate-tic-tac-toe`, `four-in-a-row`, and `who-is-it`. Four in a Row actions use the column index, not the landing cell index. All boards use row-major cells. Ultimate actions include board index and cell index.
+
+Who Is It character metadata has 24 unique combinations of hair, glasses, hat and shirt; artwork must render those exact attributes for truthful questions. The room must choose two private uniformly random IDs when creating each round, passing `randomBoardIdentities()` as creation options and the fourth argument to `moveBoardGame` when advancing rounds. Creation and next-round throw when no fresh identities are supplied; client action data cannot set them. Character names and attributes are original, with no third-party assets.
+
+MIT candidate engines `kenrick95/c4`, `caleb531/connect-four`, and `ultimate-ttt/ultimate-ttt` were considered using the repository's license audit. These rules are small enough that original pure reducers avoid extra UI/backend dependencies and make authoritative move validation easier to test. No source was copied. DiceBear core is MIT but each style requires its own asset license review; original attribute-based portraits keep the visible attributes aligned with the structured answers without importing third-party styles.
+
+Validation: `node --experimental-strip-types --test src/gameNight/boards.test.mjs`; nine tests cover all classic win lines, draws and decisive series, illegal turns, Four in a Row gravity and all directions, full columns, Ultimate forced routing/closed-board fallback/local draw/global victory, and private identity projection/truthful answers. `npx tsc -b` passed at implementation time. Persistence, socket authentication, expiry, reconnect and concurrent move serialization belong to the authoritative room integration tests.
