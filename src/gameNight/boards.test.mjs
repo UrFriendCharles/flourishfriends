@@ -64,9 +64,10 @@ test('Who Is It has 24 distinct truthful attribute combinations and isolates ide
 test('ultimate all closed boards without global line draws; winning local board cannot be entered',()=>{
   let s=createBoardGame('ultimate-tic-tac-toe');s.local=[0,1,0,0,1,1,1,0,null];
   s.cells[8]=[0,1,0,0,1,1,1,0,null];s.forced=8;
-  s=moveBoardGame(s,0,{type:'place',board:8,cell:8});assert.equal(s.roundResult,'draw');assert.equal(s.ended,false);assert.deepEqual(legalBoardMoves(s),[]);
-  s=moveBoardGame(s,0,{type:'next-round'});assert.equal(s.turn,1);assert.equal(legalBoardMoves(s).length,81);
-  s.local[2]=0;s.forced=null;assert.throws(()=>moveBoardGame(s,1,{type:'place',board:2,cell:0}));
+  s=moveBoardGame(s,0,{type:'place',board:8,cell:8});assert.equal(s.roundResult,'draw');assert.equal(s.ended,true);assert.deepEqual(legalBoardMoves(s),[]);
+  assert.throws(()=>moveBoardGame(s,0,{type:'next-round'}));
+  s=createBoardGame('ultimate-tic-tac-toe');assert.equal(legalBoardMoves(s).length,81);
+  s.local[2]=0;s.forced=null;assert.throws(()=>moveBoardGame(s,0,{type:'place',board:2,cell:0}));
 });
 test('Who Is It checks every attribute truthfully and ends correct guess series',()=>{
   assert.throws(()=>createBoardGame('who-is-it'));
@@ -157,4 +158,13 @@ test('every reachable classic Tic-Tac-Toe position agrees with independent winne
   for(let cell=0;cell<9;cell++)if(s.cells[0][cell]===null)visit(moveBoardGame(s,s.turn,{type:'place',cell}));
  }
  visit(createBoardGame('tic-tac-toe'));assert.equal(seen.size,5478);assert.equal(terminals,958);
+});
+
+test('Ultimate global draw ends the game without awarding a winner or allowing another round',()=>{
+ let s=createBoardGame('ultimate-tic-tac-toe');
+ s.local=Array(9).fill('draw');s.local[8]=null;
+ s.cells[8]=[0,1,0,0,1,1,1,0,null];s.turn=0;s.forced=8;
+ s=moveBoardGame(s,0,{type:'place',board:8,cell:8});
+ assert.equal(s.roundResult,'draw');assert.equal(s.ended,true);assert.equal(s.winner,null);assert.deepEqual(s.scores,[0,0]);
+ assert.deepEqual(legalBoardMoves(s),[]);assert.throws(()=>moveBoardGame(s,0,{type:'next-round'}));
 });

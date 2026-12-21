@@ -34,6 +34,7 @@ export function createBoardGame(game: BoardGame, options: {bestOf?:1|3|5;identit
 }
 function finish(state: BoardState, result: Seat | 'draw') {
   state.roundResult = result;
+  if (result === 'draw' && state.game === 'ultimate-tic-tac-toe') state.ended = true;
   if (result !== 'draw') { state.scores[result]++; if (state.scores[result] >= state.target) {state.winner=result;state.ended=true;} }
 }
 function fourWinner(cells:Cell[], at:number):Seat | null {
