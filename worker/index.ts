@@ -25,6 +25,13 @@ export interface Env {
 // Only /api/* and /ws/* reach this worker (run_worker_first in wrangler.jsonc);
 // everything else is served straight from static assets.
 
+function privateResponse(response: Response): Response {
+  if (response.status === 101) return response;
+  const headers = new Headers(response.headers);
+  headers.set('Cache-Control', 'no-store');
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 function randomRoomCode(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(ROOM_CODE_LENGTH));
   return Array.from(bytes, (b) => ROOM_CODE_ALPHABET[b % ROOM_CODE_ALPHABET.length]).join("");
@@ -187,7 +194,7 @@ export default {
           const roomCode = Array.from(bytes, b => ROOM_CODE_ALPHABET[b % ROOM_CODE_ALPHABET.length]).join('');
           const stub = env.NIGHT_ROOM.get(env.NIGHT_ROOM.idFromName(roomCode));
           const result = await stub.fetch('https://room/init', { method: 'POST', body: JSON.stringify({ ...body, roomCode }) });
-          if (result.status !== 409) return result;
+          if (result.status !== 409) return privateResponse(result);
         }
         return Response.json({ error: 'Could not allocate room' }, { status: 503 });
       }
@@ -196,7 +203,7 @@ export default {
         const code = match[2].toUpperCase();
         const stub = env.NIGHT_ROOM.get(env.NIGHT_ROOM.idFromName(code));
         const endpoint = match[1].startsWith('ws') ? '/ws' : match[3] ? '/state' : '/exists';
-        return stub.fetch(new Request('https://room' + endpoint, request));
+        return privateResponse(await stub.fetch(new Request('https://room' + endpoint, request)));
       }
       return new Response('Not found', { status: 404 });
     }

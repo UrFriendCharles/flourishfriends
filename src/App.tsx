@@ -1,3 +1,4 @@
+import { NightApp } from './gameNight/NightApp';
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { GameSettings, HighScoreEntry, HintKey } from "./types";
 import { countryById } from "./data/countries";
@@ -121,6 +122,11 @@ function parseRoute(): AppRoute {
 }
 
 export default function App() {
+  if (/^\/games(?:\/|$)/.test(window.location.pathname)) return <NightApp />;
+  return <ExistingApp />;
+}
+
+function ExistingApp() {
   const [state, dispatch] = useReducer(gameReducer, undefined, initialGameState);
   const [route, setRoute] = useState(parseRoute);
   const [tvNotice, setTvNotice] = useState<string | null>(null);

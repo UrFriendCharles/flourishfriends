@@ -178,3 +178,33 @@ controller. Flag rooms talk over `/ws/:code`, club rooms over `/ws/c/:code`.
 ## Three Cities validation
 
 With `npx wrangler dev` running locally, run `node scripts/threeCitiesCheck.mjs`. It checks the 150-question bank, capital exclusion, no repeated trios, balanced generation, solo scoring, malformed-clue rejection, and full TV/head-to-head games with shared clues and answers hidden until reveal. Geographic verification and its limits are recorded in the question-bank document.
+
+## Game Night
+
+The new `/games` library extends the same Cloudflare room infrastructure with
+party, card and board games. Games release independently under server-side
+feature flags. Availability in the library reflects `/api/night/games`.
+
+- `/games`: library, instructions, player counts, create and join.
+- `/games/play/:code`: host/player phone view and invitation destination.
+- `/games/tv/:code`: public read-only display; secret cards, identities and
+  captain keys remain on the appropriate phones.
+- `/games/local/:game`: supported board games on one device.
+- Async board challenges retain their state for seven days of inactivity;
+  live rooms expire after 24 hours. Reconnect uses private per-seat tokens.
+- Buzzer Trivia and Blackjack support one player; other games use the player
+  limits shown in the library. CPU opponents are not advertised.
+
+See [implementation progress](GAME_NIGHT_PROGRESS.md),
+[operations](docs/GAME_NIGHT_OPERATIONS.md),
+[protocol](docs/GAME_NIGHT_PROTOCOL.md), and
+[third-party notices](THIRD_PARTY_NOTICES.md) for release status and details.
+
+```bash
+npm test                      # pure rules, models and room recovery harness
+npm run build
+npm run lint
+# With a stable wrangler dev build:
+npm run test:night:integration
+npm run test:night:browser     # installed Chromium; override CHROMIUM_PATH if needed
+```

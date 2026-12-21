@@ -24,3 +24,7 @@ The repository metadata audit is recorded in docs/game-night-license-audit.json.
 ## Original implementation
 
 New Game Night rules, original fixture prompts, UI and visual elements are authored for this repository unless a more specific notice below says otherwise. Candidate evaluation does not mean a library was installed or its assets copied.
+
+## Development-only testing
+
+- playwright-core 1.66.1 (Apache-2.0), Microsoft: scripted browser verification only. Uses an installed Chromium; not shipped in the client application.
