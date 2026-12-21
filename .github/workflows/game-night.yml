@@ -18,3 +18,28 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Start local Worker
+        run: |
+          mkdir -p artifacts
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 > artifacts/worker.log 2>&1 &
+          for attempt in {1..45}; do
+            if curl -fsS http://localhost:8787/api/night/games; then exit 0; fi
+            sleep 1
+          done
+          cat artifacts/worker.log
+          exit 1
+      - run: npm run test:night:integration
+      # Room creation is rate-limited per IP; allow the integration burst to expire.
+      - run: sleep 35
+      - name: Phone and TV browser checks
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: npm run test:night:browser
+      - name: Revocable player and TV invitations
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: npm run test:night:invitations
+      - name: Remote discussion and local series
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: npm run test:night:discussion

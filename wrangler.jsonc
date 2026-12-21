@@ -3,7 +3,7 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-07-01",
   "workers_dev": true,
-  "vars": { "NIGHT_DISABLED_GAMES": "quips,read-my-mind,think-alike,colour-clues,spymaster,cover-blown,poker,blackjack,cheat,bust-or-stay,who-is-it,four-in-a-row,ultimate-tic-tac-toe" },
+  "vars": { "NIGHT_DISABLED_GAMES": "" },
   "routes": [
     { "pattern": "flourishfriends.com", "custom_domain": true },
     { "pattern": "www.flourishfriends.com", "custom_domain": true }

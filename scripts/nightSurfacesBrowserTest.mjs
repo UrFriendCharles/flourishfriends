@@ -1,0 +1,20 @@
+/** All multiplayer game screens render at mobile and TV sizes; runs with all flags enabled. */
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {chromium} from 'playwright-core';
+const base=process.argv[2]??'http://localhost:8788';
+const counts={'buzzer-trivia':1,quips:3,'read-my-mind':2,'think-alike':3,'colour-clues':3,spymaster:4,'cover-blown':4,poker:2,blackjack:1,cheat:3,'bust-or-stay':3,'who-is-it':2,'four-in-a-row':2,'tic-tac-toe':2,'ultimate-tic-tac-toe':2};
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH??'/usr/bin/chromium',headless:true,args:['--no-sandbox']});await mkdir('artifacts',{recursive:true});const errors=[];
+async function guest(code,token,name){const ws=new WebSocket(`${base.replace(/^http/,'ws')}/ws/night/${code}`);return new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('Guest join timed out')),8000);ws.addEventListener('open',()=>ws.send(JSON.stringify({type:'hello',role:'player',name,inviteToken:token})));ws.addEventListener('message',e=>{const data=JSON.parse(e.data);if(data.you){clearTimeout(t);resolve(ws);}});});}
+try{for(const [game,count]of Object.entries(counts)){
+ const created=await fetch(`${base}/api/night/rooms`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game,name:'Alex'})});assert.equal(created.status,201,game);const room=await created.json();const guests=[];
+ const context=await browser.newContext({viewport:{width:390,height:844}});await context.addInitScript(c=>{localStorage.setItem(`ff:night:${c.roomCode}`,JSON.stringify(c));localStorage.setItem('ff:night:name','Alex');},room);const page=await context.newPage();page.on('pageerror',e=>errors.push(`${game}: ${e.message}`));await page.goto(`${base}/games/play/${room.roomCode}`);await page.getByRole('button',{name:'Start game →'}).waitFor();
+ for(let i=1;i<count;i++)guests.push(await guest(room.roomCode,room.inviteToken,`Friend ${i}`));await page.getByRole('button',{name:'Start game →'}).click();await page.locator('.night-game-surface').waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${game} mobile overflow`);
+ const tv=await browser.newPage({viewport:{width:1920,height:1080}});tv.on('pageerror',e=>errors.push(`${game} TV: ${e.message}`));await tv.goto(`${base}/games/tv/${room.roomCode}`);await tv.locator('.night-game-surface').waitFor();assert.equal(await tv.locator('.night-private').count(),0,`${game} TV private controls absent`);
+ assert.equal(await tv.locator('.night-game-surface button:enabled').count(),0,`${game} TV controls read-only`);
+ if(game==='blackjack'){await page.getByRole('button',{name:'Place bet',exact:true}).click();await page.locator('.night-blackjack-hand').waitFor();const stand=page.getByRole('button',{name:'Stand',exact:true});if(await stand.count())await stand.click();await page.getByRole('heading',{name:'Hand complete',exact:true}).waitFor();await page.getByRole('button',{name:'Next hand →'}).click();await page.getByRole('button',{name:'Place bet',exact:true}).waitFor();}
+ if(game==='who-is-it'){await page.getByRole('button',{name:'Ask',exact:true}).click();await page.locator('.night-history li').waitFor();}
+ if(game==='read-my-mind'||game==='colour-clues'){await page.getByLabel('Give your friends a clue',{exact:true}).fill('Sunshine');await page.getByRole('button',{name:'Send →',exact:true}).click();await page.locator('.night-clues').waitFor();}
+ if(game==='think-alike'){await page.getByLabel('What will your friends say?',{exact:true}).fill('Apple');await page.getByRole('button',{name:'Send →',exact:true}).click();await page.getByText('1 of 3 locked in',{exact:true}).waitFor();}
+ await page.screenshot({path:`artifacts/surface-${game}-phone.png`,fullPage:true});await tv.screenshot({path:`artifacts/surface-${game}-tv.png`,fullPage:true});for(const ws of guests)ws.close();await context.close();await tv.close();console.log(`PASS: ${game} mobile, TV, private-state UI and available controls`);
+}assert.deepEqual(errors,[]);}finally{await browser.close();}

@@ -14,7 +14,7 @@ try {
   assert.ok(await page.getByText('Game Night',{exact:false}).count(),'Game Night renders');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'no horizontal page overflow');
   for(const title of ['Buzzer Trivia','Quips','Read My Mind','Think Alike','Colour Clues','Spymaster','Cover Blown','Poker','Blackjack','Cheat','Bust or Stay','Who Is It?','Four in a Row','Tic-Tac-Toe','Ultimate Tic-Tac-Toe'])assert.ok(await page.getByText(title,{exact:true}).count(),`${title} listed`);
-  await page.goto(base);await page.waitForLoadState('networkidle');assert.ok(await page.getByText('Flourish Friends',{exact:false}).count(),'existing homepage renders');
+  await page.goto(base);await page.waitForLoadState('networkidle');await page.getByText('Flourish Friends',{exact:false}).first().waitFor();await page.screenshot({path:`artifacts/night-home-${viewport.width}.png`,fullPage:true});assert.ok(await page.getByText('Flourish Friends',{exact:false}).count(),'existing homepage renders');
   await page.close();console.log(`PASS: ${viewport.width}px library, overflow and existing homepage`);
  }
  const context=await browser.newContext({viewport:{width:390,height:844}});const host=await context.newPage();host.on('pageerror',e=>errors.push(e.message));await host.goto(`${base}/games`);await host.getByLabel('Your player name',{exact:true}).fill('Alex');await host.getByRole('button',{name:/Boards.*Tic-Tac-Toe.*2 players/}).first().click();await host.getByRole('button',{name:'Create a room →'}).click();await host.waitForURL(/games\/play\//);

@@ -88,7 +88,7 @@ async function allGameChecks(){
   if(game==='poker'||game==='cheat')assert.equal(publicState.hand,undefined);
   if(game==='buzzer-trivia'){
    assert.equal(publicState.correct,undefined);assert.equal(publicState.reveal,null);
-   const start=performance.now();host.action({type:'answer',value:0});await tv.until(c=>c.snapshot.revision>host.messages.find(m=>m.snapshot?.status==='playing').snapshot.revision);console.log(`16-player action broadcast: ${Math.round(performance.now()-start)}ms`);
+   const latencies=[];for(const player of players){await player.until(c=>c.snapshot.revision===tv.snapshot.revision);const revision=player.snapshot.revision;const start=performance.now();player.action({type:'answer',value:0});await tv.until(c=>c.snapshot.revision>revision);latencies.push(performance.now()-start);}const sorted=latencies.toSorted((a,b)=>a-b);const p95=sorted[Math.ceil(sorted.length*.95)-1];assert.ok(p95<500,`controlled action p95 ${p95}ms`);console.log(`16-player + TV controlled action p95: ${Math.round(p95)}ms (${latencies.length} samples)`);
   }
   for(const c of [...players,tv])c.ws.close();console.log(`PASS: ${game} starts with ${count} players, TV projection excludes master secrets`);
  }

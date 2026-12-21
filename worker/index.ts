@@ -185,9 +185,9 @@ export default {
         const guard = env.NIGHT_ROOM.get(env.NIGHT_ROOM.idFromName('__allocation__'));
         const limited = await guard.fetch('https://room/allocate-rate', { method: 'POST', headers: { 'X-Client-Address': request.headers.get('CF-Connecting-IP') ?? 'unknown' } });
         if (!limited.ok) return Response.json({ error: 'Too many room requests. Please wait.' }, { status: 429 });
-        if (Number(request.headers.get('Content-Length') ?? 0) > 16384) return new Response('Request too large', { status: 413 });
+        if (Number(request.headers.get('Content-Length') ?? 0) > 262144) return new Response('Request too large', { status: 413 });
         let body: Record<string, unknown>;
-        try { const raw = await request.text(); if (raw.length > 16384) return new Response('Request too large', { status: 413 }); body = JSON.parse(raw) as Record<string, unknown>; if (!body || typeof body !== 'object' || Array.isArray(body)) throw Error(); }
+        try { const raw = await request.text(); if (raw.length > 262144) return new Response('Request too large', { status: 413 }); body = JSON.parse(raw) as Record<string, unknown>; if (!body || typeof body !== 'object' || Array.isArray(body)) throw Error(); }
         catch { return Response.json({ error: 'Invalid JSON' }, { status: 400 }); }
         for (let attempt = 0; attempt < 8; attempt++) {
           const bytes = crypto.getRandomValues(new Uint8Array(6));

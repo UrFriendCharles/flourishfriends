@@ -12,7 +12,12 @@
     "test:night:integration": "node scripts/nightSmokeTest.mjs",
     "test:night:browser": "node scripts/nightBrowserTest.mjs",
     "test": "node --test src/gameNight/*.test.mjs worker/nightRoom.test.mjs",
-    "test:typecheck": "tsc -b && tsc -p tsconfig.worker.json"
+    "test:typecheck": "tsc -b && tsc -p tsconfig.worker.json",
+    "test:night:surfaces": "node scripts/nightSurfacesBrowserTest.mjs",
+    "test:night:boards": "node scripts/nightBoardsBrowserTest.mjs",
+    "test:night:complete": "node scripts/nightCompleteGames.mjs",
+    "test:night:invitations": "node scripts/nightInvitationsBrowserTest.mjs",
+    "test:night:discussion": "node scripts/nightDiscussionBrowserTest.mjs"
   },
   "dependencies": {
     "@resvg/resvg-wasm": "^2.6.2",

@@ -50,7 +50,7 @@ test('public display and other player projection never expose hidden identities 
  const {room,ctx,credentials,host}=await setup('who-is-it');const other=socket(ctx);await send(room,other,{type:'hello',role:'player',name:'Second'});
  const tv=socket(ctx);await send(room,tv,{type:'hello',role:'display'});await send(room,host,{type:'start',id:'start',hostKey:credentials.hostKey});
  const msg=tv.messages.at(-1);assert.equal(msg.you,null);assert.equal(msg.snapshot.gameState.identities,undefined);assert.equal(msg.snapshot.gameState.ownIdentity,null);
- const raw=JSON.stringify(msg);for(const secret of [credentials.hostKey,credentials.reconnectToken,credentials.inviteToken])assert.equal(raw.includes(secret),false);
+ const raw=JSON.stringify(msg);for(const secret of [credentials.hostKey,credentials.reconnectToken])assert.equal(raw.includes(secret),false);
  assert.equal(other.messages.at(-1).you.host,false);
 });
 test('host may switch games in the same lobby while retaining authenticated seats',async()=>{
@@ -71,4 +71,77 @@ test('malformed host game switches cannot partially mutate in-memory state',asyn
  const error=await send(room,host,{type:'set-game',id:'invalid-settings',hostKey:credentials.hostKey,game:'buzzer-trivia',settings:'bad'});assert.equal(error.type,'error');
  const publicInfo=await (await request(room,'/exists')).json();assert.equal(publicInfo.game,initial.game);
  const response=await room.fetch(new Request('https://room/state',{headers:{'X-Player-Id':credentials.playerId,'X-Reconnect-Token':credentials.reconnectToken}}));const after=await response.json();assert.equal(after.snapshot.revision,initial.revision);
+});
+test('configurable async expiry validates bounds and survives hibernation; live expiry stays one day',async()=>{
+ for (const days of [1,3,30]) {
+  const {saved,env,host,ctx}=await setup('tic-tac-toe',{async:true,settings:{expiryDays:days}});
+  const snap=host.messages.at(-1).snapshot;assert.equal(snap.expiryDays,days);assert.ok(Math.abs(snap.expiresAt-snap.serverNow-days*86400000)<1000);assert.equal(ctx.alarmAt,snap.expiresAt);
+  const resumedCtx=state(saved),resumed=new NightRoom(resumedCtx,env);await resumedCtx.ready;
+  assert.equal((await (await request(resumed,'/exists')).json()).expiresAt,snap.expiresAt);
+ }
+ for(const expiryDays of [0,31,1.5,'7']) {
+  const ctx=state(),room=new NightRoom(ctx,{});await ctx.ready;
+  assert.equal((await request(room,'/init',{game:'tic-tac-toe',async:true,settings:{expiryDays}})).status,400);assert.equal((await (await request(room,'/exists')).json()).exists,false);
+ }
+ const {host}=await setup('tic-tac-toe',{settings:{expiryDays:30}});assert.equal(host.messages.at(-1).snapshot.expiryDays,1);
+});
+const customTrivia={trivia:Array.from({length:10},(_,i)=>({prompt:`Original family question ${i+1}?`,choices:['Canary answer','Choice B','Choice C','Choice D'],correct:0}))};
+test('custom content is host editable before play, validated atomically, and absent from public projections',async()=>{
+ const {room,ctx,saved,credentials,host}=await setup('buzzer-trivia',{settings:{content:customTrivia}});
+ assert.deepEqual(host.messages.at(-1).you.content,customTrivia);
+ const guest=socket(ctx);await send(room,guest,{type:'hello',role:'player',name:'Friend'});
+ const tv=socket(ctx);await send(room,tv,{type:'hello',role:'display'});
+ for(const ws of [guest,tv]){assert.equal(ws.messages.at(-1).you?.content,undefined);assert.equal(JSON.stringify(ws.messages.at(-1).snapshot).includes('Original family question'),false);}
+ const denied=await send(room,guest,{type:'set-content',id:'guest-edit',hostKey:credentials.hostKey,content:{}});assert.equal(denied.type,'error');
+ const before=structuredClone(saved.get('room'));
+ const invalid=await send(room,host,{type:'set-content',id:'invalid-edit',hostKey:credentials.hostKey,content:{trivia:[{prompt:'bad'}]}});assert.equal(invalid.type,'error');assert.deepEqual(saved.get('room'),before);
+ await send(room,host,{type:'start',id:'custom-start',hostKey:credentials.hostKey});
+ assert.ok(customTrivia.trivia.some(q=>q.prompt===host.messages.at(-1).snapshot.gameState.prompt));
+ for(const ws of [host,guest,tv]){const msg=ws.messages.at(-1);assert.equal(msg.you?.content,undefined);assert.equal(msg.snapshot.gameState.content,undefined);assert.equal(msg.snapshot.gameState.correct,undefined);}
+ const playing=await send(room,host,{type:'set-content',id:'playing-edit',hostKey:credentials.hostKey,content:{}});assert.equal(playing.type,'error');
+});
+test('malformed custom content rejects room creation, safe reset restores built-in packs',async()=>{
+ for(const content of [{unknown:[]},{trivia:[{}]},{teamWords:Array(25).fill('duplicate')},{quips:Array.from({length:12},(_,i)=>`bad shit ${i}`)}]) {
+  const ctx=state(),room=new NightRoom(ctx,{});await ctx.ready;assert.equal((await request(room,'/init',{game:'buzzer-trivia',settings:{content}})).status,400);assert.equal((await (await request(room,'/exists')).json()).exists,false);
+ }
+ const {room,credentials,host,saved}=await setup('buzzer-trivia',{settings:{content:customTrivia}});
+ await send(room,host,{type:'set-content',id:'clear',hostKey:credentials.hostKey,content:{}});assert.deepEqual(saved.get('room').settings.content,{});
+ await send(room,host,{type:'start',id:'built-in-start',hostKey:credentials.hostKey});assert.equal(host.messages.at(-1).snapshot.gameState.prompt.startsWith('Original family question'),false);
+});
+test('shareable invitation metadata supports TV QR and refreshes without exposing private credentials',async()=>{
+ const {room,ctx,credentials,host}=await setup('quips');
+ const guest=socket(ctx);await send(room,guest,{type:'hello',role:'player',name:'Guest',inviteToken:credentials.inviteToken});
+ const guestYou=guest.messages.at(-1).you;assert.equal(guestYou.inviteToken,credentials.inviteToken);assert.equal(guestYou.host,false);assert.equal(guestYou.hostKey,undefined);
+ const tv=socket(ctx);await send(room,tv,{type:'hello',role:'display'});assert.equal(tv.messages.at(-1).you,null);assert.equal(tv.messages.at(-1).snapshot.invitation.token,credentials.inviteToken);assert.equal(tv.messages.at(-1).snapshot.invitation.expiresAt,tv.messages.at(-1).snapshot.expiresAt);for(const privateKey of [credentials.hostKey,credentials.reconnectToken,guestYou.reconnectToken])assert.equal(JSON.stringify(tv.messages.at(-1)).includes(privateKey),false);
+ await send(room,host,{type:'revoke',id:'revoke-share-links',hostKey:credentials.hostKey});
+ const refreshed=guest.messages.at(-1).you.inviteToken;assert.ok(refreshed);assert.notEqual(refreshed,credentials.inviteToken);assert.equal(refreshed,host.messages.at(-1).you.inviteToken);
+ assert.equal(tv.messages.at(-1).snapshot.invitation.token,refreshed);const displayAction=await send(room,tv,{type:'start',id:'tv-start',hostKey:credentials.hostKey});assert.equal(displayAction.type,'error');
+ const stale=socket(ctx);const rejected=await send(room,stale,{type:'hello',role:'player',name:'Stale link',inviteToken:credentials.inviteToken});assert.equal(rejected.type,'error');
+ const fresh=socket(ctx);await send(room,fresh,{type:'hello',role:'player',name:'Fresh link',inviteToken:refreshed});assert.equal(fresh.messages.at(-1).you.inviteToken,refreshed);
+ const denied=await send(room,guest,{type:'revoke',id:'guest-revoke',hostKey:credentials.hostKey});assert.equal(denied.type,'error');
+});
+test('authenticated discussion persists and deduplicates without invalidating game moves',async()=>{
+ const {room,ctx,saved,env,credentials,host}=await setup();
+ const guest=socket(ctx);await send(room,guest,{type:'hello',role:'player',name:'Friend'});
+ const tv=socket(ctx);await send(room,tv,{type:'hello',role:'display'});
+ await send(room,host,{type:'start',id:'start-chat',hostKey:credentials.hostKey});
+ const revision=host.messages.at(-1).snapshot.revision;
+ await send(room,guest,{type:'chat',id:'hello-chat',text:'Good luck, everyone!'});
+ const chat=tv.messages.at(-1).snapshot.chat;assert.equal(chat.length,1);assert.equal(chat[0].name,'Friend');assert.equal(chat[0].text,'Good luck, everyone!');assert.equal(tv.messages.at(-1).snapshot.revision,revision);
+ await send(room,guest,{type:'chat',id:'hello-chat',text:'A duplicate should not appear'});assert.equal(saved.get('room').chat.length,1);
+ await send(room,host,{type:'action',id:'still-current-move',revision,action:{type:'place',cell:0}});assert.equal(host.messages.at(-1).snapshot.gameState.cells[0][0],0);
+ const resumedCtx=state(saved),resumed=new NightRoom(resumedCtx,env);await resumedCtx.ready;const display=socket(resumedCtx);await send(resumed,display,{type:'hello',role:'display'});assert.deepEqual(display.messages.at(-1).snapshot.chat,chat);
+});
+test('discussion rejects outsider/display posts and invalid text atomically; history stays bounded',async()=>{
+ const {room,ctx,saved,credentials,host}=await setup();
+ const outsider=socket(ctx);assert.equal((await send(room,outsider,{type:'chat',id:'outsider',text:'No identity'})).type,'error');
+ const tv=socket(ctx);await send(room,tv,{type:'hello',role:'display'});assert.equal((await send(room,tv,{type:'chat',id:'tv-chat',text:'Readonly',hostKey:credentials.hostKey})).type,'error');
+ const before=structuredClone(saved.get('room'));
+ for(const [index,text] of ['', '   ', 'x'.repeat(161),'bad shit',{},null].entries())assert.equal((await send(room,host,{type:'chat',id:'invalid-chat-'+index,text})).type,'error');
+ assert.deepEqual(saved.get('room'),before);
+ const oldNow=Date.now;let now=oldNow();try {
+  Date.now=()=>now;
+  for(let i=0;i<35;i++){if(i===25)now+=61000;await send(room,host,{type:'chat',id:'chat-'+i,text:'Message '+i});}
+ }finally{Date.now=oldNow;}
+ assert.equal(saved.get('room').chat.length,30);assert.equal(saved.get('room').chat[0].text,'Message 5');assert.equal(saved.get('room').chat[29].text,'Message 34');
 });

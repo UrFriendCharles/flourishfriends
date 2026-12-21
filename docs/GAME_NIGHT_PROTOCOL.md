@@ -27,10 +27,10 @@ A new player may join with the room code alone, for in-person TV joining. When a
 Successful hellos and state transitions send:
 
 ```json
-{"type":"state","snapshot":{"roomCode":"ABCDEF","game":"tic-tac-toe","status":"playing","players":[{"id":"...","name":"Alex","kind":"human","score":0,"connected":true}],"revision":3,"expiresAt":0,"locked":false,"asynchronous":false,"serverNow":0,"gameState":{}},"you":{"playerId":"...","host":true,"reconnectToken":"...","inviteToken":"host-only"}}
+{"type":"state","snapshot":{"roomCode":"ABCDEF","game":"tic-tac-toe","status":"playing","players":[{"id":"...","name":"Alex","kind":"human","score":0,"connected":true}],"revision":3,"expiresAt":0,"locked":false,"asynchronous":false,"serverNow":0,"gameState":{}},"you":{"playerId":"...","host":true,"reconnectToken":"...","inviteToken":"current-share-token"}}
 ```
 
-`gameState` is the explicit allow-list projection from the game's engine. A player sees only their permitted private fields. TV `you` is null. `inviteToken` exists only on the host's `you`. `hostKey` is returned only by room creation. Errors are `{type:'error',message:string}`.
+`gameState` is the explicit allow-list projection from the game's engine. A player sees only their permitted private fields. TV `you` is null. `you.inviteToken` is available to authenticated players; public `snapshot.invitation` contains the same deliberately shareable join capability for TV QR codes. `hostKey` is returned only by room creation. Errors are `{type:'error',message:string}`.
 
 Commands:
 
@@ -56,3 +56,65 @@ Alarms schedule only the next engine deadline or room expiry, with no periodic i
 ## Verification
 
 `node --test worker/nightRoom.test.mjs` checks storage re-instantiation, timer recovery, async retention, expiry deletion, public/private projections, invalid game identifiers, feature flags, authenticated seats and host game switching. It bundles the tested Worker using the esbuild dependency already present in the Vite/Wrangler toolchain. `node scripts/nightSmokeTest.mjs` exercises real local Worker WebSockets and multi-client rooms. Neither test claims to simulate a Cloudflare region outage or real mobile device behavior.
+
+## Configurable challenge lifetime
+
+For asynchronous board rooms, creation or a host's `set-game` may supply
+`settings.expiryDays` as an integer from 1 through 30. The default is seven.
+Live rooms always expire after one day. Snapshots expose `expiryDays` and
+`expiresAt`; these values persist through hibernation. Invalid values reject
+before changing the room. Existing version-one rooms without the setting use
+the default.
+
+## Host content editor and JSON imports
+
+Party room creation and host `set-game` settings may include `content`, a JSON
+object containing any of these optional replacement packs:
+
+- `trivia`: 10–500 objects with `prompt`, four distinct `choices`, and numeric
+  `correct` index 0–3.
+- `quips`: 12–200 prompts.
+- `scales`: 6–100 scale labels.
+- `thinkAlike`: 10–150 prompts.
+- `teamWords`: 25–400 lowercase single words.
+- `secretWords`: 5–200 lowercase single words.
+
+All strings must be nonempty, at most 160 characters, and pass the same basic
+family-language check as player submissions. Word packs use 2–24 ASCII letters;
+case-insensitive duplicate entries are rejected. Imports are bounded to 256KiB
+at the API/WebSocket layer. The text guard is a basic filter, not a guarantee
+that user-authored content is suitable; hosts should review their own packs.
+
+In the lobby or after a match, the host may send
+`{type:'set-content', id, hostKey, content}`. The object replaces all custom
+pack overrides; `{}` or `null` restores the built-in packs. Guest credentials
+cannot edit even if they know a host key, and edits during active play are
+rejected. Invalid imports leave the room unchanged.
+
+Only `you.content` for the authenticated host in lobby/ended contains the
+editable overrides. The complete pack and answer keys never occur in public
+snapshots, TV projections, other players' payloads, or active-play host
+projections. The chosen question and its answer choices appear during play as
+normal, with its answer index revealed only after answering closes.
+
+Every authenticated player receives the current `you.inviteToken`, so both
+hosts and guests can generate revocable invitation links. Revocation refreshes
+this private field for connected players and invalidates prior generated links.
+Snapshots also expose `invitation: {token, expiresAt}` as a deliberately shareable join capability so TV QR codes work. This capability is separate from private host permissions and reconnect credentials; TV still cannot play or control the room. All generated links include the token and refresh after revocation. Typed room-code joins remain
+an intentional separate in-person entry path; they do not grant host controls.
+
+## Remote discussion
+
+Authenticated players may send `{type:'chat', id, text}` in any game or lobby.
+Text is trimmed, requires 1–160 characters, and uses the shared basic family
+language filter. Discussion is capped at 30 messages and 30 sends per player
+per minute. `snapshot.chat` contains `{id, playerId, name, text, at}` messages
+for all phones and the read-only TV display. Display and unauthenticated
+connections cannot post.
+
+Accepted chat is persisted, deduplicated by player/action identifier, and
+updates room activity. It deliberately does not increment the game revision,
+so a discussion message does not invalidate an otherwise current move. Older
+version-one rooms without a chat field read as an empty history. Messages are
+not logged and expire with their room; players should avoid posting sensitive
+information in this shared discussion.
