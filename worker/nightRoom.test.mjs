@@ -61,3 +61,14 @@ test('host may switch games in the same lobby while retaining authenticated seat
  assert.equal(after.game,'four-in-a-row');assert.deepEqual(after.players.map(p=>p.id),before);assert.equal(after.gameState,null);
  await send(room,host,{type:'start',id:'start',hostKey:credentials.hostKey});assert.equal(host.messages.at(-1).snapshot.gameState.game,'four-in-a-row');
 });
+test('unknown stored schema fails closed and preserves state across init and alarms',async()=>{
+ const raw={schemaVersion:99,private:'future-version-data'},saved=new Map([['room',raw]]),ctx=state(saved),room=new NightRoom(ctx,{});await ctx.ready;
+ assert.equal((await request(room,'/exists')).status,503);assert.equal((await request(room,'/init',{game:'tic-tac-toe'})).status,503);
+ await room.alarm();assert.deepEqual(saved.get('room'),raw);assert.equal(saved.size,1);
+});
+test('malformed host game switches cannot partially mutate in-memory state',async()=>{
+ const {room,credentials,host}=await setup();const initial=host.messages.at(-1).snapshot;
+ const error=await send(room,host,{type:'set-game',id:'invalid-settings',hostKey:credentials.hostKey,game:'buzzer-trivia',settings:'bad'});assert.equal(error.type,'error');
+ const publicInfo=await (await request(room,'/exists')).json();assert.equal(publicInfo.game,initial.game);
+ const response=await room.fetch(new Request('https://room/state',{headers:{'X-Player-Id':credentials.playerId,'X-Reconnect-Token':credentials.reconnectToken}}));const after=await response.json();assert.equal(after.snapshot.revision,initial.revision);
+});

@@ -31,9 +31,17 @@ function object(value: unknown): Record<string, unknown> {
  * Credentials never occur in public room projections or logs. */
 export class NightRoom {
   private room: Room | null = null;
+  private incompatible = false;
   private rates = new Map<string, { at: number; count: number }>();
   constructor(private ctx: DurableObjectState, private env: Env) {
-    ctx.blockConcurrencyWhile(async () => { this.room = await ctx.storage.get<Room>('room') ?? null; });
+    ctx.blockConcurrencyWhile(async () => {
+      const stored = await ctx.storage.get<unknown>('room');
+      if (stored === undefined || stored === null) return;
+      if (typeof stored !== 'object' || !('schemaVersion' in stored) || stored.schemaVersion !== 1) {
+        this.incompatible = true; return;
+      }
+      this.room = stored as Room;
+    });
   }
   private expiry(room: Room): number { return room.lastActivity + DAY * (room.asynchronous ? 7 : 1); }
   private active(): Room | null { return this.room && this.expiry(this.room) > Date.now() ? this.room : null; }
@@ -53,6 +61,7 @@ export class NightRoom {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     try {
+      if (this.incompatible) return Response.json({ error: 'This room needs a compatible server version. Stored data has been preserved.' }, { status: 503 });
       if (url.pathname === '/allocate-rate' && request.method === 'POST') {
         this.rate(request.headers.get('X-Client-Address') ?? 'unknown', 20);
         return new Response(null, { status: 204 });
@@ -101,6 +110,7 @@ export class NightRoom {
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
     try {
       if (typeof raw !== 'string' || raw.length > 16_384) throw Error('Invalid message.');
+      if (this.incompatible) throw Error('Room server version is incompatible.');
       const msg = object(JSON.parse(raw));
       const room = this.active();
       if (!room) throw Error('Room expired.');
@@ -156,8 +166,9 @@ export class NightRoom {
           if (!this.enabled(game)) throw Error('This game is currently unavailable.');
           if (room.players.length > NIGHT_GAMES[game].max) throw Error('Too many players for that game.');
           if (msg.async && !NIGHT_GAMES[game].async) throw Error('This game requires live play.');
+          const settings = msg.settings ? object(msg.settings) : {};
           room.game = game; room.asynchronous = msg.async === true;
-          room.settings = msg.settings ? object(msg.settings) : {};
+          room.settings = settings;
           room.gameState = null; room.status = 'lobby'; changed = true;
         } else if (msg.type === 'lock') { room.locked = !room.locked; changed = true; }
         else if (msg.type === 'revoke') { room.inviteToken = credential(); changed = true; }
@@ -175,6 +186,7 @@ export class NightRoom {
   async webSocketClose(): Promise<void> { const room = this.active(); if (room) this.broadcast(room); }
   async webSocketError(): Promise<void> { await this.webSocketClose(); }
   async alarm(): Promise<void> {
+    if (this.incompatible) return;
     const room = this.active();
     if (!room) {
       for (const ws of this.ctx.getWebSockets()) ws.close(1000, 'room-expired');
