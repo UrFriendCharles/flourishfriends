@@ -15,6 +15,10 @@ body,
   min-height: 100dvh;
 }
 
+html {
+  background-color: #0a1128;
+}
+
 body {
   background: radial-gradient(ellipse at 50% -20%, #1a2a5e 0%, #0a1128 60%);
   background-attachment: fixed;

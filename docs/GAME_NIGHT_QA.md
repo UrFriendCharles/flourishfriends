@@ -22,3 +22,17 @@ Real Cloudflare local Worker with isolated copied source, assets and dependencie
 ## Limits of this evidence
 
 Automated browser checks use installed Chromium with phone/TV viewports. Physical iOS Safari, Android devices and family testing are not claimed. These tests do not replace a manual accessibility audit or independent content fact review. CPU opponents are not part of this release.
+
+## First production increment verified
+
+Against `https://flourishfriends.com`, with only Tic-Tac-Toe and Buzzer Trivia enabled:
+
+- `NODE_USE_ENV_PROXY=1 node scripts/nightSmokeTest.mjs https://flourishfriends.com`: exit0; async moves, invalid/stale/duplicate actions, credentialed reconnect, private state protection, invite lock/revoke,16phones plus TV, full ten-question solo trivia and real30second deadline. Controlled action p95 for this run:33ms across16samples.
+- `NODE_USE_ENV_PROXY=1 node scripts/nightBrowserTest.mjs https://flourishfriends.com`: exit0 at390px and1920px; library and legacy homepage, two phone browser contexts joining an invitation, full Tic-Tac-Toe round synchronized to read-only TV, solo trivia answering and next-round controls.
+- Production homepage screenshot `artifacts/production-home.png` inspected: all existing game cards and Game Night render; no browser runtime errors. Automated homepage check now explicitly waits for its rendered text before asserting presence.
+
+`NODE_USE_ENV_PROXY=1` is needed for external Node HTTP/WebSocket clients in this Cloud environment. Direct Node requests can fail while curl/Chromium succeed through the inherited proxy; this was a client network configuration issue, not a production failure.
+
+## Production first increment
+
+First deployment38630390-38d6-4aab-8a86-a92b22679564 verified at https://flourishfriends.com/games. `NODE_USE_ENV_PROXY=1 node scripts/nightSmokeTest.mjs https://flourishfriends.com` and equivalent nightBrowserTest both exited0. Full enabled gameplay, invitations, reconnect, actual30second deadline, mobile/TV and legacy homepage passed. Production controlled16action p95=33ms. Node in this environment requires its configured outbound proxy; direct fetch refuses connections and does not indicate a site outage.
