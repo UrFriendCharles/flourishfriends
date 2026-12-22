@@ -43,3 +43,4 @@ jobs:
         env:
           CHROMIUM_PATH: /usr/bin/google-chrome
         run: npm run test:night:discussion
+      - run: npm run test:night:ultimate-draw

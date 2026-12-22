@@ -1,3 +1,4 @@
+import { recoverBoardGame, type BoardState } from '../src/gameNight/boards';
 import { createNightGame, actNightGame, projectNightGame, nightGameFinished, nightGameScores, tickNightGame, nightDeadline, validateNightSettings } from './nightEngine';
 import type { Env } from './index';
 import { sanitizePartyText } from '../src/gameNight/party';
@@ -43,6 +44,13 @@ export class NightRoom {
         this.incompatible = true; return;
       }
       this.room = stored as Room;
+      if(this.room.game==='ultimate-tic-tac-toe' && this.room.gameState) {
+        const recovered=recoverBoardGame(this.room.gameState as BoardState);
+        if(recovered!==this.room.gameState) {
+          this.room.gameState=recovered; this.room.status='ended'; this.room.revision++;
+          await this.save(); // Preserve lastActivity, board, scores and expiry.
+        }
+      }
     });
   }
   private expiryDays(room: Room): number { const days=room.settings.expiryDays; return room.asynchronous ? (typeof days === 'number' && Number.isInteger(days) && days>=1 && days<=30 ? days : 7) : 1; }

@@ -36,3 +36,20 @@ Against `https://flourishfriends.com`, with only Tic-Tac-Toe and Buzzer Trivia e
 ## Production first increment
 
 First deployment38630390-38d6-4aab-8a86-a92b22679564 verified at https://flourishfriends.com/games. `NODE_USE_ENV_PROXY=1 node scripts/nightSmokeTest.mjs https://flourishfriends.com` and equivalent nightBrowserTest both exited0. Full enabled gameplay, invitations, reconnect, actual30second deadline, mobile/TV and legacy homepage passed. Production controlled16action p95=33ms. Node in this environment requires its configured outbound proxy; direct fetch refuses connections and does not indicate a site outage.
+
+## All-games production release verification
+
+After `/api/night/games` reported all15games enabled and `/games` served `index-Cru4RTBc.js`:
+
+- `NODE_USE_ENV_PROXY=1 node scripts/nightSmokeTest.mjs https://flourishfriends.com --all`: exit0. All15starts, secret projections, async authorization, stale/duplicate/invalid moves, authenticated reconnect, invite revoke/lock, real30second trivia timeout, ten-question trivia completion and real5second Cheat challenge alarm.16player/TV controlled p95:42ms.
+- `NODE_USE_ENV_PROXY=1 node scripts/nightCompleteGames.mjs https://flourishfriends.com`: exit0. All13remaining games complete through authoritative production sockets with exact party scoring, chip/card conservation or match-target checks, synchronized TV outcomes, rematch and reconnect. The suite uses existing validated actions; it does not inject state. Ultimate's covered outcome here is a win; terminal global draw is verified separately by `nightUltimateDraw.mjs` after its fix deploys.
+- `NODE_USE_ENV_PROXY=1 node scripts/nightSurfacesBrowserTest.mjs https://flourishfriends.com`: exit0. All15mobile390px andTV1920px surfaces, private UI isolation, readonlyTV, available phone controls, no overflow and no browser runtime errors.
+
+Broad production suites were separated by room-creation cooldowns to respect the configured per-IP burst limit. Only disposable new rooms were created; existing user rooms were not changed.
+
+Final production browser group also exited 0:
+- `nightBrowserTest.mjs`: phone/TV online play, full Tic-Tac-Toe round, solo trivia and existing homepage.
+- `nightInvitationsBrowserTest.mjs`: typed-code guest and TV receive revocable opaque URLs, revocation refreshes links/QR, stale links reject and fresh links join.
+- `nightDiscussionBrowserTest.mjs`: two-phone discussion, read-only TV, reconnect history, same-device best-of-one/five selection and reset.
+
+Final automated suite: 61 passing tests. The Ultimate draw correction additionally recovers valid older persisted draws without changing their board, scores, credentials, activity timestamp or expiry. Its 68-move reachable replay is included in CI and run against the final deployed release.
