@@ -1,61 +1,66 @@
-# Flourish Friends Game Night progress
+# Flourish Friends: Game Night progress
 
-## Current status
-All15game engines and required play modes are implemented. First production increment (BuzzerTrivia,Tic-Tac-Toe) deployed and verified. Second increment enabling the other13games is ready for CI/production deployment. No game is called production-complete until final live verification.
+## Implementation and release status
 
-## Infrastructure / preservation
-- Repository https://github.com/UrFriendCharles/flourishfriends; baseline d0436a2.
-- Existing React/TypeScript/Vite/npm, QR renderer, Cloudflare Worker flag-quiz and GameRoom/ClubRoom retained.
-- New NightRoom additive migrationv3; six-letter codes separate from legacy four-letter space. Existing bindings and routes preserved; no DNS changes or purchases.
-- Server-authoritative pure reducers, allowlist private projections, scoped reconnect/host credentials, expiring/revocable invitations, lock, revision validation and deduplication.
-- Exact persisted alarms; live24h inactivity, async default7days configurable1–30. Versioned state fails closed on unknown schema.
-- Server flag NIGHT_DISABLED_GAMES supports CSV IDs or*; second release sets empty to enable all15.
-- Host content JSON import/editor validates atomically; future packs and answers never enter guest/TV projections.
+All 15 approved games are implemented and enabled at https://flourishfriends.com/games. The existing Flag Game, Three Cities and 0.5% Club remain available. Production gameplay, phone/TV screens, invitations, reconnection and private projections have been verified. This file records the tested game releases; Cloudflare's current deployment identifier may change on later documentation-only deployments.
 
-## Game status
-|Game|Rules/tests|Phone/TV|Additional modes|Production|
+## Game completion checklist
+
+| Game | Rules and scoring | Phone / TV / remote | Additional required modes | Live verification |
 |---|---|---|---|---|
-|Buzzer Trivia|Pass|Pass|Solo|Live verified|
-|Quips|Pass|Pass|Remote|Release pending|
-|Read My Mind|Pass|Pass|Remote|Release pending|
-|Think Alike|Pass|Pass|Host merging|Release pending|
-|Colour Clues|Pass|Pass|Remote|Release pending|
-|Spymaster|Pass|Pass|Private captain key|Release pending|
-|Cover Blown|Pass|Pass|Private role|Release pending|
-|Poker|Pass|Pass|Side/split pots|Release pending|
-|Blackjack|Pass|Pass|Solo automated dealer|Release pending|
-|Cheat|Pass|Pass|Server5s challenge|Release pending|
-|Bust or Stay|Pass|Pass|Remote|Release pending|
-|Who Is It?|Pass|Pass|Async|Release pending|
-|Four in a Row|Pass|Pass|Async/same device|Release pending|
-|Tic-Tac-Toe|Pass|Pass|Async/same device|Live verified|
-|Ultimate Tic-Tac-Toe|Pass|Pass|Async/same device|Release pending|
+| Buzzer Trivia | ✓ | ✓ | Solo practice | ✓ |
+| Quips | ✓ | ✓ | Anonymous writing and voting | ✓ |
+| Read My Mind | ✓ | ✓ | Private target and typed clue | ✓ |
+| Think Alike | ✓ | ✓ | Host answer merging | ✓ |
+| Colour Clues | ✓ | ✓ | Two clue phases | ✓ |
+| Spymaster | ✓ | ✓ | Private captain key | ✓ |
+| Cover Blown | ✓ | ✓ | Private role and runoff | ✓ |
+| Poker | ✓ | ✓ | Side pots, split pots, short all-ins | ✓ |
+| Blackjack | ✓ | ✓ | Solo automated dealer | ✓ |
+| Cheat | ✓ | ✓ | Server challenge window | ✓ |
+| Bust or Stay | ✓ | ✓ | Deck exhaustion and tied threshold | ✓ |
+| Who Is It? | ✓ | ✓ | Asynchronous challenges | ✓ |
+| Four in a Row | ✓ | ✓ | Asynchronous and same-device | ✓ |
+| Tic-Tac-Toe | ✓ | ✓ | Asynchronous, same-device, series 1/3/5 | ✓ |
+| Ultimate Tic-Tac-Toe | ✓ | ✓ | Asynchronous and same-device | ✓ |
 
-## Content and resources
-Original packs:500trivia,200Quips,100scales,150Think,400team words,200secret words,24structured characters. Candidate audits and reuse decisions in THIRD_PARTY_NOTICES.md, docs/game-night-license-audit.json and engine contracts. No external game backend or runtime asset dependency. Existing QR library reused; no new production dependency. Playwright-core pinned for development tests.
+## Architecture and infrastructure
+
+- Existing React, TypeScript, Vite, npm, branding and QR renderer retained. No replacement multiplayer backend, DNS changes or purchases.
+- Existing Worker `flag-quiz`, `GameRoom` and `ClubRoom` remain intact. New `NightRoom` uses the same hibernating WebSocket / Durable Object pattern, with additive migration v3.
+- Six-letter Game Night codes avoid the legacy four-letter namespace. Authoritative reducers validate moves, revisions and duplicate action IDs.
+- Host and reconnect credentials are private. Revocable invitation tokens are deliberately shareable in phone/TV QR metadata and cannot authorize host controls or reclaim a seat.
+- Exact persisted alarms recover timers. Live rooms expire after 24 hours of inactivity; async default is seven days, configurable from 1–30 days. Unknown schema versions fail closed without deleting data.
+- Host-only content import/editing validates atomically and keeps future packs out of public projections. Remote discussion persists up to 30 messages, uses the shared family guard, and does not invalidate game moves.
+- `NIGHT_DISABLED_GAMES` supports individual IDs or `*`; empty enables all 15. Rollback guidance is in docs/GAME_NIGHT_OPERATIONS.md.
+- Production DO bindings: `GAME_ROOM` bef0deef97234d448750d281510f02b4; `CLUB_ROOM` 5b78c2856add4becb4ae32f48b6a4098; `NIGHT_ROOM` eb666fb69807473fa4624b86c0aff8a9.
+
+## Content and third-party resources
+
+Original packs contain 500 trivia questions, 200 Quips prompts, 100 scales, 150 Think Alike prompts, 400 team words, 200 secret words and 24 structured characters. Candidate license audits and reuse decisions are in THIRD_PARTY_NOTICES.md, docs/game-night-license-audit.json and the engine contracts. No new production dependencies or external runtime content services were added. Playwright-core is pinned for development verification.
 
 ## Test evidence
-- Latest npm test:56passed,0failed. Includes exhaustive5478classicTTT positions, seeded board/poker/Blackjack games, scoring boundaries, private projections, hibernation/expiry, imported content validation/privacy.
-- npm run build/typecheck:passed. npm run lint:passed with pre-existing FastRefresh warnings. Existing >500kB client bundle warning remains.
-- All15real Worker starts and private TV projections,16phones+TV, full soloTrivia and authoritative30s/5s timers passed.
-- Other13games full socket playthroughs+exact scoring/conservation+TV/rematch/reconnect passed.
-- Mobile390/TV1920 Chromium: firstslice online flows, all15surfaces, localboards/routing/reload/geometry passed. Host-import privacy and14day async UI passed. Winning cells and reduced motion checked.
-- Existing ThreeCities bank/solo/TV/H2H, Club suite and full11round ClubH2H passed.
-- Details and limitations: docs/GAME_NIGHT_QA.md.
 
-## Git and deployment
-- ae1f92a audit/masterplan;6fc4a37 boards/resourceaudit;95bc851 roomplatform;8b5edba cards;ab100cd boardmodels;7f1fac5 statevalidation; b888c80party;28bc797UI;1dec585trivia;0612962contentintegration.
-- PR4 merged as2c34ceb9dbc9c4753177f8bd836cf5c334012f34 after successful GitHub+Cloudflare checks.
-- First live deployment51f89e9a-8e11-4cb0-9a69-9337ef6ac1e2, version38630390-38d6-4aab-8a86-a92b22679564,100%.
-- Live https://flourishfriends.com/games verified with production smoke and browser scripts. Production16action p95=33ms; full enabled gameplay/timer/reconnect/invite checks pass.
-- Followup c5a6bf3 expiry/contentimports;2ab3130fullQA;fd54d76hostUI/victorypolish. Current branch feat/game-night.
+- Latest automated suite: **61 passed, zero failed**. Covers rules, scoring boundaries, malformed actions, projections, imported content, persistent room recovery, expiry and flags. Includes all 5,478 reachable classic Tic-Tac-Toe positions and seeded board/poker/Blackjack games.
+- Type checking, production build and lint pass. Pre-existing Fast Refresh and bundle-size warnings remain.
+- Real Worker checks cover all games, 16 phones plus TV, invitations, unauthorized actions, stale/duplicate moves, reconnect, async HTTP privacy, full solo trivia and real 30-second / five-second deadlines.
+- Full multiplayer playthroughs verify exact party scoring, chip/card conservation, TV endings, rematch and reconnect for all additional games.
+- Chromium phone (390px) and TV (1920px) checks cover all 15 surfaces, online play, same-device series, Ultimate routing/geometry, imported content privacy, revocable guest/TV links and discussion history.
+- Existing Three Cities bank/solo/TV/H2H, Club suite and full 11-round Club H2H pass.
+- A reachable seeded Ultimate draw replay exercises 68 legal moves, no winner or points, terminal state, read-only TV agreement and rematch. The draw fix and safe recovery of older persisted draws are tracked in PR #6; the script can verify any deployed version. Recovery preserves boards, scores, credentials and room expiry.
+- Detailed commands, production results and evidence limits are in docs/GAME_NIGHT_QA.md.
 
-## Exact next steps
-1. Commit all-games feature flag and final QA updates; push and open second PR.
-2. Wait for GitHub unit/build/integration/browser and Cloudflare checks; fix failures.
-3. Merge normally, verify new deployed version and all15enabled.
-4. Run production smoke/surfaces/complete games with configured network proxy; verify original homepage and legacy routes.
-5. Record final commits/version/results and mark production checklist; leave clean tracked workspace.
+## Git and deployments
 
-## Known limitations
-Physical iOS Safari/Android and family testing not claimed; Chromium viewport checks completed. Profanity guard is basic. ColourClues scores final guesses after two clues (first guess used to guide second clue). No optional CPU opponents. Bundle-size/FastRefresh warnings predate release; no failing checks. Clearing browser storage loses reconnect credential for that seat. See operations document for flag rollback; code rollback does not roll back room data.
+- Repository baseline: d0436a2. All source changes are committed and pushed through ordinary PRs; no force pushes or protection bypasses.
+- PR #4: first increment, merged as 2c34ceb9dbc9c4753177f8bd836cf5c334012f34. Tested production version 38630390-38d6-4aab-8a86-a92b22679564, deployment 51f89e9a-8e11-4cb0-9a69-9337ef6ac1e2.
+- PR #5: all 15 games and complete shared platform, merged as 71bf7ab16bde909aa5162d4aa130b97f6255d477. Tested production version 67401f64-a5ad-4f81-8abe-12e329ba1c1e at 100%, deployment 88ae73eb-0f8b-465a-ba4e-3bcd430e0709.
+- Production controlled 16-action p95: 33ms first increment, 42ms all-games increment; target under 500ms met.
+- PR #6: terminal Ultimate global-draw correction, source 09fe2514f27650191d2c4d556e79d74393078d00, regression replay and final verification documentation.
+- Deployment uses the established Cloudflare Workers Builds workflow on `main`. GitHub CI runs lint, unit/model tests, build, real Worker integration and phone/TV/invitation/discussion browser checks.
+
+## Known limitations and operational next steps
+
+No core implementation backlog remains. Physical iOS Safari/Android and family testing are not claimed; Chromium viewport checks are automated. A manual accessibility audit and independent content fact review remain optional follow-ups. The profanity guard is basic. Colour Clues scores final guesses after two clues. Optional CPU opponents are deferred; the required Blackjack dealer is implemented. Clearing browser storage loses that seat's reconnect credential.
+
+For future changes, run the documented regression commands, deploy through normal CI, verify the live feature endpoint and gameplay, and disable a problematic game with its flag. Code rollback does not roll back Durable Object data.

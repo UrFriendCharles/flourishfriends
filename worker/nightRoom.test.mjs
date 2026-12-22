@@ -1,3 +1,4 @@
+import {createBoardGame,moveBoardGame,legalBoardMoves,recoverBoardGame} from '../src/gameNight/boards.ts';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {build} from 'esbuild';
@@ -144,4 +145,18 @@ test('discussion rejects outsider/display posts and invalid text atomically; his
   for(let i=0;i<35;i++){if(i===25)now+=61000;await send(room,host,{type:'chat',id:'chat-'+i,text:'Message '+i});}
  }finally{Date.now=oldNow;}
  assert.equal(saved.get('room').chat.length,30);assert.equal(saved.get('room').chat[0].text,'Message 5');assert.equal(saved.get('room').chat[29].text,'Message 34');
+});
+
+test('legacy reachable Ultimate draws recover once without changing board scores or expiry',async()=>{
+ let game=createBoardGame('ultimate-tic-tac-toe'),seed=9;
+ while(game.roundResult===null){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const legal=legalBoardMoves(game);game=moveBoardGame(game,game.turn,{type:'place',...legal[Math.floor(seed/4294967296*legal.length)]});}
+ assert.equal(game.roundResult,'draw');game.ended=false;const original=structuredClone(game);
+ const fixed=recoverBoardGame(game);assert.equal(fixed.ended,true);assert.deepEqual(game,original);assert.equal(recoverBoardGame(fixed),fixed);
+ const malformed=structuredClone(game);malformed.local[0]=null;assert.equal(recoverBoardGame(malformed),malformed);
+ const {saved,env}=await setup('ultimate-tic-tac-toe',{async:true,settings:{expiryDays:14}});
+ const stored=saved.get('room');stored.gameState=game;stored.status='playing';const revision=stored.revision,lastActivity=stored.lastActivity;
+ const ctx=state(saved);new NightRoom(ctx,env);await ctx.ready;
+ const after=saved.get('room');assert.equal(after.status,'ended');assert.equal(after.gameState.ended,true);assert.equal(after.revision,revision+1);
+ assert.equal(after.lastActivity,lastActivity);assert.equal(ctx.alarmAt,lastActivity+14*86400000);assert.deepEqual(after.gameState.cells,game.cells);assert.deepEqual(after.gameState.scores,game.scores);
+ const ctx2=state(saved);new NightRoom(ctx2,env);await ctx2.ready;assert.equal(saved.get('room').revision,revision+1);
 });

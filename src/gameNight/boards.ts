@@ -23,6 +23,17 @@ export function lineWinner(cells: readonly (Seat | 'draw' | null)[]): Seat | nul
   for (const [a,b,c] of LINES) if ((cells[a] === 0 || cells[a] === 1) && cells[a] === cells[b] && cells[b] === cells[c]) return cells[a] as Seat;
   return null;
 }
+/** Upgrade an old completed Ultimate draw without changing the board or scores. */
+export function recoverBoardGame(state:BoardState):BoardState {
+  if(!state || state.game!=='ultimate-tic-tac-toe' || state.roundResult!=='draw' || state.ended || state.winner!==null) return state;
+  if(!Array.isArray(state.local) || state.local.length!==9 || !Array.isArray(state.cells) || state.cells.length!==9 || lineWinner(state.local)!==null) return state;
+  const closed=state.local.every((owner,i)=>{
+    const cells=state.cells[i];
+    if(!Array.isArray(cells) || cells.length!==9 || cells.some(c=>c!==null&&c!==0&&c!==1)) return false;
+    return owner==='draw' ? cells.every(c=>c!==null)&&lineWinner(cells)===null : (owner===0||owner===1)&&lineWinner(cells)===owner;
+  });
+  return closed ? {...state,ended:true} : state;
+}
 export function createBoardGame(game: BoardGame, options: {bestOf?:1|3|5;identities?:[number,number]} = {}): BoardState {
   if (!['tic-tac-toe','ultimate-tic-tac-toe','four-in-a-row','who-is-it'].includes(game)) throw Error('Unknown board game');
   if (game === 'who-is-it' && !options.identities) throw Error('Server must supply private identities');
@@ -57,6 +68,7 @@ export function legalBoardMoves(s:BoardState):{board:number;cell:number}[] {
   return s.cells.flatMap((cells,board)=>s.local[board]!==null || (s.forced!==null && s.forced!==board) ? [] : cells.flatMap((v,cell)=>v===null ? [{board,cell}] : []));
 }
 export function moveBoardGame(original:BoardState, player:Seat, action:BoardAction, nextIdentities?:[number,number]):BoardState {
+  original=recoverBoardGame(original);
   if(player!==0 && player!==1) throw Error('Invalid player');
   if(original.ended) throw Error('Match has ended');
   const s=structuredClone(original);
@@ -102,6 +114,7 @@ export function moveBoardGame(original:BoardState, player:Seat, action:BoardActi
   return s;
 }
 export function projectBoardGame(state:BoardState, player?:Seat) {
+  state=recoverBoardGame(state);
   const {identities,...publicState}=structuredClone(state);
   return {...publicState,ownIdentity:player===0 || player===1 ? identities?.[player] ?? null : null,legalMoves:legalBoardMoves(state)};
 }
