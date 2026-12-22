@@ -64,3 +64,9 @@ Original packs contain 500 trivia questions, 200 Quips prompts, 100 scales, 150 
 No core implementation backlog remains. Physical iOS Safari/Android and family testing are not claimed; Chromium viewport checks are automated. A manual accessibility audit and independent content fact review remain optional follow-ups. The profanity guard is basic. Colour Clues scores final guesses after two clues. Optional CPU opponents are deferred; the required Blackjack dealer is implemented. Clearing browser storage loses that seat's reconnect credential.
 
 For future changes, run the documented regression commands, deploy through normal CI, verify the live feature endpoint and gameplay, and disable a problematic game with its flag. Code rollback does not roll back Durable Object data.
+
+## AI handoff and owner roadmap direction
+
+The owner accepts device testing as non-blocking for future work; this does not claim physical-device tests occurred. Read [the handoff](docs/GAME_NIGHT_HANDOFF.md) and [post-release roadmap](docs/GAME_NIGHT_ROADMAP.md). Root AGENTS.md points incoming agents to these files. Performance/polish, content review, async convenience and optional CPU opponents are proposed follow-ups, not unfinished original-release tasks or scheduled commitments. The suggested next bounded implementation is lazy-loading the Game Night route after measuring the existing bundle.
+
+Final PR #6 merged as 29a819300b33c72e6ff8733359a6b71d98aad023. Recorded final game deployment: version cf720cb0-772e-4ce6-ba05-089533150ffb, deployment dbc41ac6-e415-4956-9325-3092a1bc1084 at 100%. Its reachable 68-move Ultimate draw replay passed on production, including terminal state, TV agreement and rematch; merged-main CI passed. These are historical release references; inspect current Git and live state on resumption.
