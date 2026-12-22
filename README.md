@@ -1,7 +1,9 @@
 # Flourish Friends 🌍🧠
 
+For AI/developer continuation, start with [the handoff](docs/GAME_NIGHT_HANDOFF.md) and [post-release roadmap](docs/GAME_NIGHT_ROADMAP.md). [AGENTS.md](AGENTS.md) provides the repository entry instructions.
+
 A mobile-first party-game platform: the shared screen is the game board, every
-phone is a controller. Three games so far —
+phone is a controller. The platform includes 15 Game Night games plus these original games —
 
 - **🌎 Flag Game** — a game-show-style flag quiz. Play solo on one device (all
   local, no backend), challenge a friend **head to head**, or host a **TV room**.
