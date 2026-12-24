@@ -70,3 +70,14 @@ For future changes, run the documented regression commands, deploy through norma
 The owner accepts device testing as non-blocking for future work; this does not claim physical-device tests occurred. Read [the handoff](docs/GAME_NIGHT_HANDOFF.md) and [post-release roadmap](docs/GAME_NIGHT_ROADMAP.md). Root AGENTS.md points incoming agents to these files. Performance/polish, content review, async convenience and optional CPU opponents are proposed follow-ups, not unfinished original-release tasks or scheduled commitments. The suggested next bounded implementation is lazy-loading the Game Night route after measuring the existing bundle.
 
 Final PR #6 merged as 29a819300b33c72e6ff8733359a6b71d98aad023. Recorded final game deployment: version cf720cb0-772e-4ce6-ba05-089533150ffb, deployment dbc41ac6-e415-4956-9325-3092a1bc1084 at 100%. Its reachable 68-move Ultimate draw replay passed on production, including terminal state, TV agreement and rematch; merged-main CI passed. These are historical release references; inspect current Git and live state on resumption.
+
+## Back to School (December 24, 2026)
+
+A separate game at `/school`, requested by the owner. Subjects: Multiplication Madness, Name That State, Spelling Bee, Science Lab, Guess the Classmate, then report cards and awards.
+
+- Code: `src/school/` (`engine.ts` rules and projections, `content.ts` banks, `Stage.tsx` TV view, `Teacher.tsx`, `Student.tsx`), `worker/schoolRoom.ts` (Durable Object `SchoolRoom`, additive migration v4). Five-letter codes keep it apart from four- and six-letter rooms. Lazy-loaded.
+- The teacher's laptop is normally mirrored to the TV, so its screen is the TV view plus controls. Spelling words are spoken by the browser or sent to one chosen reader's phone, and are never drawn on the laptop.
+- Each student is stored under their own key. Photos are separate keys served from unguessable URLs. Everything is deleted after six idle hours or by "Erase class".
+- Together or own pace is set per subject (Spelling and Guess the Classmate are together only). Custom math (`question | number`) and spelling words can be pasted into the lesson plan.
+- Tests: `npm test`, `npm run test:school:smoke` (32 sockets, whole day), `npm run test:school:browser` (laptop, TV, three phones). No physical-device testing was done.
+- Next: replace the painted clouds in `public/school-art/cloud-1..4.jpg` with licensed photographs (Wikimedia rate-limited the build session), keeping the file names and adding credits; add the owner's math word problems.

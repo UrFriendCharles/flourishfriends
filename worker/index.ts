@@ -11,8 +11,9 @@ import { renderScoreCard } from "./og";
 import { GameRoom } from "./gameRoom";
 import { ClubRoom } from "./clubRoom";
 import { NightRoom, NIGHT_GAMES } from "./nightRoom";
+import { SchoolRoom } from "./schoolRoom";
 
-export { GameRoom, ClubRoom, NightRoom };
+export { GameRoom, ClubRoom, NightRoom, SchoolRoom };
 
 export interface Env {
   GAME_ROOM: DurableObjectNamespace;
@@ -20,6 +21,7 @@ export interface Env {
   ASSETS: Fetcher;
   NIGHT_ROOM: DurableObjectNamespace;
   NIGHT_DISABLED_GAMES?: string;
+  SCHOOL_ROOM: DurableObjectNamespace;
 }
 
 // Only /api/* and /ws/* reach this worker (run_worker_first in wrangler.jsonc);
@@ -169,9 +171,34 @@ async function renderScorePage(
     .transform(html);
 }
 
+// Back to School classrooms use five-letter codes, so they never overlap the
+// four-letter (Flag Game / Club) or six-letter (Game Night) rooms.
+async function schoolRoute(request: Request, env: Env, url: URL): Promise<Response> {
+  const origin = request.headers.get('Origin');
+  if (origin && origin !== url.origin) return new Response('Origin not allowed', { status: 403 });
+  const room = (name: string) => env.SCHOOL_ROOM.get(env.SCHOOL_ROOM.idFromName(name));
+  if (request.method === 'POST' && url.pathname === '/api/school/rooms') {
+    const limited = await room('__allocation__').fetch('https://room/allocate-rate', { method: 'POST', headers: { 'X-Client-Address': request.headers.get('CF-Connecting-IP') ?? 'unknown' } });
+    if (!limited.ok) return Response.json({ error: 'Too many classrooms opened. Please wait a minute.' }, { status: 429 });
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const code = Array.from(crypto.getRandomValues(new Uint8Array(5)), b => ROOM_CODE_ALPHABET[b % ROOM_CODE_ALPHABET.length]).join('');
+      const result = await room(code).fetch('https://room/init', { method: 'POST', body: JSON.stringify({ code }) });
+      if (result.status !== 409) return privateResponse(result);
+    }
+    return Response.json({ error: 'Could not open a classroom.' }, { status: 503 });
+  }
+  const match = url.pathname.match(/^\/(api\/school\/rooms|ws\/school)\/([A-Z]{5})(\/photo\/[0-9a-f-]{36})?$/i);
+  if (!match) return new Response('Not found', { status: 404 });
+  const endpoint = match[1].startsWith('ws') ? '/ws' : match[3] ?? '/exists';
+  const response = await room(match[2].toUpperCase()).fetch(new Request('https://room' + endpoint, request));
+  return match[3] ? response : privateResponse(response);
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (/^\/(api|ws)\/school\//.test(url.pathname)) return schoolRoute(request, env, url);
 
     // Game Night is isolated from existing four-letter room namespaces.
     if (url.pathname.startsWith('/api/night/') || url.pathname.startsWith('/ws/night/')) {
