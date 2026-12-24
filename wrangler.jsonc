@@ -21,12 +21,15 @@
       { "name": "GAME_ROOM", "class_name": "GameRoom" },
       // 0.5% Club rooms — same room-code space, its own state machine
       { "name": "CLUB_ROOM", "class_name": "ClubRoom" },
-      { "name": "NIGHT_ROOM", "class_name": "NightRoom" }
+      { "name": "NIGHT_ROOM", "class_name": "NightRoom" },
+      // Back to School classrooms (five-letter codes, erased after six idle hours)
+      { "name": "SCHOOL_ROOM", "class_name": "SchoolRoom" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["GameRoom"] },
     { "tag": "v2", "new_sqlite_classes": ["ClubRoom"] },
-    { "tag": "v3", "new_sqlite_classes": ["NightRoom"] }
+    { "tag": "v3", "new_sqlite_classes": ["NightRoom"] },
+    { "tag": "v4", "new_sqlite_classes": ["SchoolRoom"] }
   ]
 }

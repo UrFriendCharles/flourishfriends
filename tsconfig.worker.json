@@ -23,6 +23,8 @@
   },
   "include": [
     "worker",
+    "src/school/engine.ts",
+    "src/school/content.ts",
     "src/gameNight/boards.ts",
     "src/gameNight/party.ts",
     "src/gameNight/cards.ts",

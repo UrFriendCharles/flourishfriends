@@ -44,3 +44,9 @@ jobs:
           CHROMIUM_PATH: /usr/bin/google-chrome
         run: npm run test:night:discussion
       - run: npm run test:night:ultimate-draw
+      - name: Back to School with 32 simulated students
+        run: npm run test:school:smoke
+      - name: Back to School phones, laptop and TV
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: npm run test:school:browser

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { NightApp } from './gameNight/NightApp';
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { GameSettings, HighScoreEntry, HintKey } from "./types";
@@ -51,6 +52,8 @@ import { ClubVisualPreview } from "./screens/ClubVisualPreview";
 import { ClubControllerRoom } from "./screens/ClubControllerRoom";
 import { createClubRoom as requestClubRoom } from "./logic/createClubRoom";
 import type { ClubSettings } from "./logic/clubProtocol";
+
+const SchoolApp = lazy(() => import("./school/SchoolApp").then((m) => ({ default: m.SchoolApp })));
 
 const IN_GAME_SCREENS = new Set(["question", "reveal"]);
 
@@ -122,6 +125,7 @@ function parseRoute(): AppRoute {
 }
 
 export default function App() {
+  if (/^\/school(?:\/|$)/.test(window.location.pathname)) return <Suspense fallback={<p className="p-10 text-center">Finding your classroom…</p>}><SchoolApp /></Suspense>;
   if (/^\/games(?:\/|$)/.test(window.location.pathname)) return <NightApp />;
   return <ExistingApp />;
 }
