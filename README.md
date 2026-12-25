@@ -129,7 +129,7 @@ node scripts/clubH2hSmokeTest.mjs   # a full head-to-head game, rematch included
   with no backend; IndexedDB keeps a local record of shares made on this
   device.
 - **TV rooms (multiplayer)**: a host creates a room (4-letter code) from
-  "📺 Host TV Game"; up to 8 players join at `/join/:code` on their phones,
+  "📺 Host TV Game"; up to 25 players join at `/join/:code` on their phones,
   and `/display/:code` is a read-only big-screen view to mirror to a TV.
   A Durable Object per room is the scoring authority and syncs everyone over
   WebSockets: answers lock in on players' phones, reveal happens automatically

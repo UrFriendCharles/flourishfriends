@@ -6,7 +6,6 @@ import {
   FINAL_ROUND_INDEX,
   MAX_CLUB_PLAYERS,
   ROUND_INTRO_SECONDS,
-  CLUB_PLAYER_COLORS,
   CLUB_H2H_PLAYERS,
   CLUB_H2H_REVEAL_MS,
   CLUB_H2H_START_DELAY_MS,
@@ -26,6 +25,7 @@ import {
   type ClubYouView,
 } from "../src/logic/clubProtocol";
 import { isValidRoomCode } from "../src/logic/roomProtocol";
+import { HOSTED_PLAYER_COLORS } from "../src/logic/playerColors";
 import type { Env } from "./index";
 
 // One ClubRoom instance per 0.5% Club room code. Like GameRoom, this DO is the
@@ -346,7 +346,7 @@ export class ClubRoom {
         const player: StoredClubPlayer = {
           id: crypto.randomUUID().slice(0, 8),
           name,
-          color: CLUB_PLAYER_COLORS[room.players.length % CLUB_PLAYER_COLORS.length],
+          color: HOSTED_PLAYER_COLORS[room.players.length % HOSTED_PLAYER_COLORS.length],
           winnerEligible: true,
           passesRemaining: room.settings.mode === "survival" ? room.settings.passes : 0,
           correctCount: 0,

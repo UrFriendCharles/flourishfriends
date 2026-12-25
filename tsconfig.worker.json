@@ -30,7 +30,7 @@
     "src/gameNight/cards.ts",
     "src/types.ts",
     "src/logic/scoring.ts",
-    "src/logic/roomProtocol.ts",
+    "src/logic/roomProtocol.ts", "src/logic/playerColors.ts",
     "src/logic/clubProtocol.ts",
     "src/logic/scoreShareWire.ts",
     "src/gameNight/triviaBank.ts"

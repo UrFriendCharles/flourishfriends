@@ -81,3 +81,12 @@ A separate game at `/school`, requested by the owner. Subjects: Multiplication M
 - Together or own pace is set per subject (Spelling and Guess the Classmate are together only). Custom math (`question | number`) and spelling words can be pasted into the lesson plan.
 - Tests: `npm test`, `npm run test:school:smoke` (32 sockets, whole day), `npm run test:school:browser` (laptop, TV, three phones). No physical-device testing was done.
 - Next: replace the painted clouds in `public/school-art/cloud-1..4.jpg` with licensed photographs (Wikimedia rate-limited the build session), keeping the file names and adding credits; add the owner's math word problems.
+
+## 25-player hosted rooms (December 25, 2026)
+
+Requested by the owner: raise the player limit to 25 for every game outside Game Night.
+
+- Flag Game and Three Cities TV rooms go from 8 to 25 (`MAX_ROOM_PLAYERS`), 0.5% Club from 10 to 25 (`MAX_CLUB_PLAYERS`). Head to Head stays at two phones, Back to School keeps its existing limit of 60, and the 15 Game Night games are unchanged. No storage, binding or migration changes.
+- Each seat has its own color (`src/logic/playerColors.ts`). Above 10 players the TV and host screens use a wider, denser, multi-column layout (`src/logic/crowdLayout.ts`); smaller parties look as before.
+- Tests: 77 unit tests, type checking, build and lint pass (existing Fast Refresh and bundle-size warnings remain). `npm run test:rooms:big` seats 25 simulated phones in each room type, refuses the 26th, reconnects a player to a full room and plays through to the results; it also runs in CI. The Three Cities, Club, Club Head to Head and Back to School smoke suites pass locally. In Chromium at 1920x1080 every full-room TV screen checked fits without scrolling; the host's controls can need a short scroll on a 1280x800 laptop. No physical-device testing was done.
+- Next: none for this change; the roadmap's recommended task is unchanged.

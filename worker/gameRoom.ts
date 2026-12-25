@@ -7,7 +7,6 @@ import {
   HINT_GUESS_BONUS,
   isValidRoomCode,
   MAX_ROOM_PLAYERS,
-  ROOM_PLAYER_COLORS,
   type ClientMessage,
   type RoomErrorCode,
   type RoomSnapshot,
@@ -15,6 +14,7 @@ import {
   type ServerMessage,
   type YouView,
 } from "../src/logic/roomProtocol";
+import { HOSTED_PLAYER_COLORS } from "../src/logic/playerColors";
 import type { Env } from "./index";
 
 // One GameRoom instance per room code. The DO is the single authority for
@@ -300,7 +300,7 @@ export class GameRoom {
         const player: StoredPlayer = {
           id: crypto.randomUUID().slice(0, 8),
           name,
-          color: ROOM_PLAYER_COLORS[room.players.length % ROOM_PLAYER_COLORS.length],
+          color: HOSTED_PLAYER_COLORS[room.players.length % HOSTED_PLAYER_COLORS.length],
           score: 0,
           streak: 0,
           bestStreak: 0,

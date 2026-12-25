@@ -12,6 +12,7 @@
     "test:night:integration": "node scripts/nightSmokeTest.mjs",
     "test:night:browser": "node scripts/nightBrowserTest.mjs",
     "test": "node --test src/gameNight/*.test.mjs src/school/*.test.mjs worker/nightRoom.test.mjs",
+    "test:rooms:big": "node scripts/bigRoomSmokeTest.mjs",
     "test:school:smoke": "node scripts/schoolSmokeTest.mjs",
     "test:school:browser": "node scripts/schoolBrowserTest.mjs",
     "test:typecheck": "tsc -b && tsc -p tsconfig.worker.json",

@@ -2,6 +2,7 @@ import { CityClues } from "../components/CityClues";
 import { useRoomSocket } from "../hooks/useRoomSocket";
 import { countryById } from "../data/countries";
 import { HINT_GUESS_BONUS } from "../logic/roomProtocol";
+import { crowdList, isCrowd } from "../logic/crowdLayout";
 import { CHOICE_LETTERS, RoomFinalStandings, RoomTimerBar } from "../components/RoomBits";
 import { QrCode } from "../components/QrCode";
 import { FactStrip } from "../components/FactStrip";
@@ -21,8 +22,10 @@ export function DisplayRoom({ roomCode }: Props) {
   const joinLink = `${window.location.origin}/join/${roomCode}`;
   const joinUrl = joinLink.replace(/^https?:\/\//, "");
 
+  const crowded = isCrowd(snapshot?.players.length ?? 0);
+
   const shell = (children: React.ReactNode) => (
-    <div className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-6 px-8 py-8">
+    <div className={`mx-auto flex min-h-dvh flex-col px-8 ${crowded ? "max-w-7xl gap-4 py-6" : "max-w-4xl gap-6 py-8"}`}>
       <div className="flex items-center justify-between text-sm font-bold text-slate-400">
         <span>🌍 Flourish Friends Flag Quiz</span>
         <span>
@@ -65,14 +68,14 @@ export function DisplayRoom({ roomCode }: Props) {
             </div>
           </div>
         </div>
-        <div className="mx-auto mt-10 flex max-w-2xl flex-wrap justify-center gap-3">
+        <div className={`mx-auto mt-10 flex flex-wrap justify-center ${crowded ? "gap-2" : "max-w-2xl gap-3"}`}>
           {snapshot.players.length === 0 ? (
             <p className="text-slate-500">Nobody here yet…</p>
           ) : (
             snapshot.players.map((p) => (
               <span
                 key={p.id}
-                className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-xl font-bold animate-pop-in"
+                className={`flex items-center gap-2 rounded-full border border-white/15 bg-white/5 font-bold animate-pop-in ${crowded ? "px-3 py-1.5" : "px-5 py-2.5 text-xl"}`}
               >
                 <span className="h-3.5 w-3.5 rounded-full" style={{ backgroundColor: p.color }} />
                 {p.name}
@@ -130,7 +133,7 @@ export function DisplayRoom({ roomCode }: Props) {
           {snapshot.players.map((p) => (
             <span
               key={p.id}
-              className={`flex items-center gap-2 rounded-full border px-4 py-1.5 font-bold ${
+              className={`flex items-center gap-2 rounded-full border font-bold ${crowded ? "px-3 py-1 text-sm" : "px-4 py-1.5"} ${
                 p.answered ? "border-green-400/50 bg-green-500/15" : "border-white/10 bg-white/5 opacity-70"
               }`}
             >
@@ -162,13 +165,13 @@ export function DisplayRoom({ roomCode }: Props) {
           ) : null}
         </div>
         {country && <FactStrip place={country} large />}
-        <div className="mx-auto w-full max-w-xl space-y-2">
+        <div className={crowded ? `w-full ${crowdList(snapshot.players.length, "")}` : "mx-auto w-full max-w-xl space-y-2"}>
           {[...snapshot.players]
             .sort((a, b) => b.score - a.score)
             .map((p, i) => (
               <div
                 key={p.id}
-                className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-xl"
+                className={`flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 ${crowded ? "px-3 py-1.5 text-base" : "px-5 py-3 text-xl"}`}
               >
                 <span className="w-6 text-center font-black text-slate-400">{i + 1}</span>
                 <span className="h-3 w-3 rounded-full" style={{ backgroundColor: p.color }} />
@@ -239,9 +242,9 @@ export function DisplayRoom({ roomCode }: Props) {
   const maxHints = Math.max(0, ...snapshot.players.map((p) => p.totalHints ?? 0));
   const correctGuessers = snapshot.players.filter((p) => p.guessCorrect).map((p) => p.name);
   return shell(
-    <div className="mx-auto my-auto w-full max-w-xl">
+    <div className={`mx-auto my-auto w-full ${crowded ? "" : "max-w-xl"}`}>
       <div className="text-center animate-pop-in">
-        <div className="text-7xl">🏆</div>
+        <div className={crowded ? "text-5xl" : "text-7xl"}>🏆</div>
         <h1 className="mt-2 text-4xl font-black winner-shimmer">Final Scores</h1>
       </div>
       {biggest.length > 0 && (
@@ -260,7 +263,7 @@ export function DisplayRoom({ roomCode }: Props) {
         </div>
       )}
       <div className="mt-6">
-        <RoomFinalStandings players={snapshot.players} />
+        <RoomFinalStandings wide players={snapshot.players} />
       </div>
       <p className="mt-6 text-center text-slate-400">
         Thanks for playing! Players can share scores from their phones. 🌍
