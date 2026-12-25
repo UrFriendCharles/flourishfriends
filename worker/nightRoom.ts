@@ -21,9 +21,11 @@ interface Room {
   players: Player[]; status: 'lobby' | 'playing' | 'ended'; revision: number;
   settings: Record<string, unknown>; asynchronous: boolean; locked: boolean;
   lastActivity: number; gameState: unknown; seen: string[];
+  /** The creator only runs the room: hostId holds no seat. Absent when the host plays. */
+  hosting?: true;
   chat?: {id:string;playerId:string;name:string;text:string;at:number}[];
 }
-interface Identity { role: 'player' | 'display'; playerId?: string; }
+interface Identity { role: 'player' | 'display' | 'host'; playerId?: string; }
 const DAY = 86_400_000;
 const cleanName = (name: unknown) => typeof name === 'string' ? name.trim().slice(0, 24) || 'Friend' : 'Friend';
 const credential = () => crypto.randomUUID() + crypto.randomUUID();
@@ -84,16 +86,18 @@ export class NightRoom {
         const game = String(body.game);
         if (!this.enabled(game)) return Response.json({ error: 'This game is currently unavailable.' }, { status: 400 });
         if (body.async && !NIGHT_GAMES[game].async) throw Error('This game requires live play.');
+        const hosting = body.hosting === true;
+        if (hosting && body.async) throw Error('Challenges need the host to play.');
         const player: Player = { id: crypto.randomUUID(), token: credential(), name: cleanName(body.name), kind: 'human' };
         this.room = {
           schemaVersion: 1, roomCode: String(body.roomCode), game, hostKey: credential(), hostId: player.id,
-          inviteToken: credential(), players: [player], status: 'lobby', revision: 0,
+          inviteToken: credential(), players: hosting ? [] : [player], ...(hosting ? { hosting: true as const } : {}), status: 'lobby', revision: 0,
           settings: validateNightSettings(game, body.settings ?? {}), asynchronous: body.async === true,
           locked: false, lastActivity: Date.now(), gameState: null, seen: [], chat: [],
         };
         await this.save();
         return Response.json({ roomCode: this.room.roomCode, hostKey: this.room.hostKey,
-          inviteToken: this.room.inviteToken, playerId: player.id, reconnectToken: player.token }, { status: 201 });
+          inviteToken: this.room.inviteToken, ...(hosting ? { hosting: true } : { playerId: player.id, reconnectToken: player.token }) }, { status: 201 });
       }
       const room = this.active();
       if (url.pathname === '/exists') return Response.json({ exists: !!room, game: room?.game ?? null,
@@ -131,6 +135,11 @@ export class NightRoom {
       if (msg.type === 'hello') {
         if (msg.role === 'display') {
           ws.serializeAttachment({ role: 'display' } satisfies Identity);
+        } else if (msg.role === 'host') {
+          if (!room.hosting || msg.hostKey !== room.hostKey) throw Error('Invalid host credentials.');
+          ws.serializeAttachment({ role: 'host', playerId: room.hostId } satisfies Identity);
+          room.lastActivity = Date.now();
+          await this.save();
         } else if (msg.role === 'player') {
           let player = room.players.find(p => p.id === msg.playerId && p.token === msg.reconnectToken);
           if (!player) {
@@ -152,11 +161,12 @@ export class NightRoom {
         return;
       }
       const who = ws.deserializeAttachment() as Identity | null;
-      if (who?.role !== 'player' || !who.playerId) throw Error('Player credentials required.');
+      if (!who?.playerId || who.role === 'display') throw Error('Player credentials required.');
       if (typeof msg.id !== 'string' || msg.id.length > 100 || !msg.id) throw Error('An action identifier is required.');
       const actionKey = `${who.playerId}:${msg.id}`;
       if (room.seen.includes(actionKey)) { ws.send(JSON.stringify(this.message(room, who))); return; }
       if (msg.type === 'chat') {
+        if (who.role === 'host') throw Error('Join on your phone to chat.');
         const text=sanitizePartyText(msg.text);
         this.rate(who.playerId + ':chat',30);
         const sender=room.players.find(player=>player.id===who.playerId)!;
@@ -171,7 +181,14 @@ export class NightRoom {
         if (room.status !== 'playing') throw Error('The game has not started.');
         if (msg.revision !== room.revision && !sameNightStep(room.game, room.gameState, object(msg.action))) throw Error('The game changed. Please try your move again.');
         if (object(msg.action).type === 'next' && (room.hostId !== who.playerId || msg.hostKey !== room.hostKey)) throw Error('Host advances rounds.');
-        room.gameState = actNightGame(room.game, room.gameState, room.players.map(p => p.id), who.playerId, object(msg.action), Date.now());
+        // A host without a seat moves the game along but never plays a turn. These steps
+        // are not tied to a seat, so the first seat stands in for the reducers' checks.
+        let actor = who.playerId;
+        if (who.role === 'host') {
+          if (msg.hostKey !== room.hostKey || !['next', 'next-round', 'merge'].includes(String(object(msg.action).type))) throw Error('Players make their moves on their own phones.');
+          actor = room.players[0].id;
+        }
+        room.gameState = actNightGame(room.game, room.gameState, room.players.map(p => p.id), actor, object(msg.action), Date.now());
         if (nightGameFinished(room.game, room.gameState)) room.status = 'ended';
         changed = true;
       } else {
@@ -187,7 +204,7 @@ export class NightRoom {
           const game = String(msg.game);
           if (!this.enabled(game)) throw Error('This game is currently unavailable.');
           if (room.players.length > NIGHT_GAMES[game].max) throw Error('Too many players for that game.');
-          if (msg.async && !NIGHT_GAMES[game].async) throw Error('This game requires live play.');
+          if (msg.async && (room.hosting || !NIGHT_GAMES[game].async)) throw Error('This game requires live play.');
           const settings = validateNightSettings(game, msg.settings ?? {});
           room.game = game; room.asynchronous = msg.async === true;
           room.settings = settings;
@@ -249,7 +266,8 @@ export class NightRoom {
       asynchronous: room.asynchronous, expiryDays: this.expiryDays(room), settings: {bestOf:room.settings.bestOf ?? 1,buzzer:room.settings.buzzer ?? false,...(room.game==='cover-blown'?{imposter:room.settings.imposter ?? DEFAULT_IMPOSTER_OPTIONS}:{})}, serverNow: Date.now(),
       gameState: room.gameState ? projectNightGame(room.game, room.gameState, room.players.map(p => p.id), id) : null },
       you: player ? { playerId: player.id, host: room.hostId === player.id, reconnectToken: player.token, inviteToken: room.inviteToken,
-        ...(room.hostId === player.id ? { ...(room.status !== 'playing' ? { content: room.settings.content ?? {} } : {}) } : {}) } : null };
+        ...(room.hostId === player.id ? { ...(room.status !== 'playing' ? { content: room.settings.content ?? {} } : {}) } : {}) } : who?.role === 'host' ? { host: true, hosting: true, inviteToken: room.inviteToken,
+        ...(room.status !== 'playing' ? { content: room.settings.content ?? {} } : {}) } : null };
   }
   private broadcast(room: Room): void {
     for (const ws of this.ctx.getWebSockets()) {

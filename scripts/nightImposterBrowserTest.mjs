@@ -14,7 +14,7 @@ try{
  await host.getByLabel('What imposters get',{exact:true}).selectOption('similar');assert.equal(await host.getByLabel('Imposter hint',{exact:true}).count(),0);
  await host.getByLabel('What imposters get',{exact:true}).selectOption('none');await host.getByLabel('Imposter hint',{exact:true}).selectOption('category');
  await host.getByLabel('How many imposters',{exact:true}).selectOption('3');await fits(host,'setup');await host.locator('#night-start').screenshot({path:'artifacts/imposter-setup.png'});
- await host.getByRole('button',{name:'Create a room →'}).click();await host.waitForURL('**/games/play/*');const code=host.url().split('/').at(-1);
+ await host.getByRole('button',{name:'Host and play on this device →'}).click();await host.waitForURL('**/games/play/*');const code=host.url().split('/').at(-1);
  await host.getByText('With 1 players',{exact:false}).or(host.getByText('there will be 1.',{exact:false})).first().waitFor();
  const guest=await phone('Sam');await guest.goto(`${base}/games/play/${code}`);await guest.getByText('Waiting for the host to start…').waitFor();assert.equal(await guest.getByLabel('How many imposters').count(),0);
  await Promise.all(Array.from({length:23},(_,i)=>bot(code,`Friend ${i+1}`)));

@@ -178,3 +178,19 @@ test('Imposter: host-only settings, 25 seats, and simultaneous votes are all cou
  const late=await send(room,host,{type:'action',id:'late',revision:snap.revision,action:{type:'vote',targets:[],stage:snap.gameState.imposter.stage}});assert.match(late.message,/changed/);
  const playing=await send(room,host,{type:'set-imposter',id:'mid',hostKey:credentials.hostKey,imposter:{}});assert.equal(playing.type,'error');
 });
+test('a host-only creator holds no seat, sees no secrets and cannot take a turn',async()=>{
+ const saved=new Map(),ctx=state(saved),room=new NightRoom(ctx,{});await ctx.ready;
+ assert.equal((await request(room,'/init',{roomCode:'ABCDEF',game:'tic-tac-toe',hosting:true,async:true})).status,400);
+ const made=await (await request(room,'/init',{roomCode:'ABCDEF',game:'cover-blown',hosting:true,settings:{imposter:{discussion:0}}})).json();assert.equal(made.playerId,undefined);assert.equal(made.reconnectToken,undefined);
+ const thief=socket(ctx);assert.match((await send(room,thief,{type:'hello',role:'host',hostKey:'wrong'})).message,/credentials/);
+ const host=socket(ctx);await send(room,host,{type:'hello',role:'host',hostKey:made.hostKey});assert.equal(host.messages.at(-1).snapshot.players.length,0);
+ assert.match((await send(room,host,{type:'start',id:'early',hostKey:made.hostKey})).message,/More players/);
+ const phones=[];for(let i=0;i<3;i++){const p=socket(ctx);await send(room,p,{type:'hello',role:'player',name:'P'+i});assert.equal(p.messages.at(-1).you.host,false);phones.push(p);}
+ await send(room,host,{type:'start',id:'start',hostKey:made.hostKey});const msg=host.messages.at(-1);assert.equal(msg.snapshot.status,'playing');assert.equal(msg.snapshot.gameState.you,null);assert.equal(msg.you.content,undefined);
+ const word=phones.map(p=>p.messages.at(-1).you&&p.messages.at(-1).snapshot.gameState.you.secret).find(Boolean);assert(!JSON.stringify(msg).includes(word));
+ const act=(ws,id,action,hostKey)=>send(room,ws,{type:'action',id,revision:msg.snapshot.revision,hostKey,action});
+ assert.match((await act(host,'cheat',{type:'text',value:'zzz'},made.hostKey)).message,/own phones/);
+ assert.equal((await act(phones[0],'next',{type:'next'},made.hostKey)).type,'error');
+ assert.equal((await send(room,host,{type:'chat',id:'chat',text:'hi'})).type,'error');
+ const seated=await setup();const fake=socket(seated.ctx);assert.equal((await send(seated.room,fake,{type:'hello',role:'host',hostKey:seated.credentials.hostKey})).type,'error');
+});

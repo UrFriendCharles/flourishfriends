@@ -100,3 +100,12 @@ Requested by the owner: Cover Blown is renamed Imposter and extended.
 - Moves can name the step they answer, so simultaneous answers in a full room are not rejected as stale. The clue check no longer confirms the secret word to an imposter who types it.
 - Tests: 88 unit tests, type checking, build and lint pass (existing warnings remain). `npm run test:night:imposter` plays a 25-player room on two phones and a TV in Chromium and runs in CI. Integration, complete-game, browser and surface suites pass locally. No physical-device testing was done.
 - Limitation: a full typed-clue room needs a short scroll on a 1080p TV during discussion. Next: verify on production after merge; the roadmap's recommended task is unchanged.
+
+## Host-only screens (December 25, 2026)
+
+Requested by the owner after playing Imposter with a laptop mirrored to a TV, which showed the host's secret word.
+
+- All 15 Game Night games now lead with "Host on this screen": the creator has no seat or name, sees only the public TV view, and runs start, rounds, settings and rematches. Everyone plays on a phone. "Host and play on this device" (or solo) remains as the second choice; play-over-time challenges still seat the creator.
+- Server-enforced in `worker/nightRoom.ts` (`role:'host'`, optional stored `hosting` flag; no schema, binding or migration change). Existing rooms are unaffected.
+- Tests: 89 unit tests, type checking, build and lint pass. `npm run test:night:complete -- <url> --hosted` plays the games to the end and checks that the host's state equals the TV's at every step; `npm run test:night:host` checks the laptop screen in all 15 games. Both run in CI. No physical-device testing was done.
+- Next: verify on production after merge; the roadmap's recommended task is unchanged.

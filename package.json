@@ -21,6 +21,7 @@
     "test:night:complete": "node scripts/nightCompleteGames.mjs",
     "test:night:invitations": "node scripts/nightInvitationsBrowserTest.mjs",
     "test:night:discussion": "node scripts/nightDiscussionBrowserTest.mjs",
+    "test:night:host": "node scripts/nightHostScreenBrowserTest.mjs",
     "test:night:imposter": "node scripts/nightImposterBrowserTest.mjs",
     "test:night:ultimate-draw": "node scripts/nightUltimateDraw.mjs"
   },

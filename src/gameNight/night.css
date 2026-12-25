@@ -35,3 +35,15 @@ html:has(.night){background:#0a1128}.night{min-height:100dvh}.night-ultimate .ni
 .night-tv .night-scores:has(li:nth-child(13)) li{padding:2px 0;font-size:16px}
 .night-tv .night-scores:has(li:nth-child(13)) small,.night-tv .night-scores:has(li:nth-child(13)) .night-avatar{display:none}
 .night.night-tv .night-imposter-suspects button:disabled{opacity:1;cursor:default}
+.night-invite-big svg{width:min(260px,60vw);height:auto}
+.night .night-invite-big p{font-size:20px;color:#e2e8f0}
+.night-join-code{display:block;font-size:52px;line-height:1.3;letter-spacing:.12em;color:#fbbf24}
+.night-invite-big input{max-width:420px;margin-inline:auto}
+/* Host lobby: the code to join and the Start button share the first screen. */
+@media(min-width:900px){
+.night-room-layout main:has(>.night-invite-big){display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:stretch;align-content:start}
+.night-room-layout main:has(>.night-invite-big)>:not(.night-invite-big,.night-lobby){grid-column:1/-1}
+main:has(>.night-invite-big) .night-lobby{padding:26px;font-size:18px}
+main:has(>.night-invite-big) .night-orbit{display:none}
+.night-invite-big svg{width:220px}
+}
