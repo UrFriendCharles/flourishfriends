@@ -1,5 +1,6 @@
 import { recoverBoardGame, type BoardState } from '../src/gameNight/boards';
-import { createNightGame, actNightGame, projectNightGame, nightGameFinished, nightGameScores, tickNightGame, nightDeadline, validateNightSettings } from './nightEngine';
+import { createNightGame, actNightGame, projectNightGame, nightGameFinished, nightGameScores, tickNightGame, nightDeadline, validateNightSettings, sameNightStep } from './nightEngine';
+import { DEFAULT_IMPOSTER_OPTIONS } from '../src/gameNight/imposterOptions';
 import type { Env } from './index';
 import { sanitizePartyText } from '../src/gameNight/party';
 
@@ -7,7 +8,7 @@ export const NIGHT_GAMES: Record<string, { min: number; max: number; async?: boo
   'buzzer-trivia': { min: 1, max: 16 }, quips: { min: 3, max: 12 },
   'read-my-mind': { min: 2, max: 12 }, 'think-alike': { min: 3, max: 16 },
   'colour-clues': { min: 3, max: 10 }, spymaster: { min: 4, max: 12 },
-  'cover-blown': { min: 4, max: 12 }, poker: { min: 2, max: 8 },
+  'cover-blown': { min: 3, max: 25 }, poker: { min: 2, max: 8 },
   blackjack: { min: 1, max: 8 }, cheat: { min: 3, max: 10 },
   'bust-or-stay': { min: 3, max: 16 }, 'who-is-it': { min: 2, max: 2, async: true },
   'four-in-a-row': { min: 2, max: 2, async: true }, 'tic-tac-toe': { min: 2, max: 2, async: true },
@@ -168,7 +169,7 @@ export class NightRoom {
       let changed = false;
       if (msg.type === 'action') {
         if (room.status !== 'playing') throw Error('The game has not started.');
-        if (msg.revision !== room.revision) throw Error('The game changed. Please try your move again.');
+        if (msg.revision !== room.revision && !sameNightStep(room.game, room.gameState, object(msg.action))) throw Error('The game changed. Please try your move again.');
         if (object(msg.action).type === 'next' && (room.hostId !== who.playerId || msg.hostKey !== room.hostKey)) throw Error('Host advances rounds.');
         room.gameState = actNightGame(room.game, room.gameState, room.players.map(p => p.id), who.playerId, object(msg.action), Date.now());
         if (nightGameFinished(room.game, room.gameState)) room.status = 'ended';
@@ -196,6 +197,9 @@ export class NightRoom {
           const settings = { ...room.settings };
           if (msg.content === null) delete settings.content; else settings.content=msg.content;
           room.settings=validateNightSettings(room.game, settings); changed=true;
+        } else if (msg.type === 'set-imposter') {
+          if (room.status === 'playing') throw Error('Finish the game before changing its settings.');
+          room.settings=validateNightSettings(room.game, { ...room.settings, imposter: msg.imposter }); changed=true;
         } else if (msg.type === 'lock') { room.locked = !room.locked; changed = true; }
         else if (msg.type === 'revoke') { room.inviteToken = credential(); changed = true; }
         else throw Error('Unknown command.');
@@ -242,7 +246,7 @@ export class NightRoom {
     return { type: 'state', snapshot: { roomCode: room.roomCode, game: room.game,
       status: room.status, chat:room.chat ?? [], players: room.players.map(p => ({ id: p.id, name: p.name, kind: p.kind, score: scores[p.id] ?? 0, connected: connected.has(p.id) })),
       revision: room.revision, expiresAt: this.expiry(room), invitation: {token:room.inviteToken,expiresAt:this.expiry(room)}, locked: room.locked,
-      asynchronous: room.asynchronous, expiryDays: this.expiryDays(room), settings: {bestOf:room.settings.bestOf ?? 1,buzzer:room.settings.buzzer ?? false}, serverNow: Date.now(),
+      asynchronous: room.asynchronous, expiryDays: this.expiryDays(room), settings: {bestOf:room.settings.bestOf ?? 1,buzzer:room.settings.buzzer ?? false,...(room.game==='cover-blown'?{imposter:room.settings.imposter ?? DEFAULT_IMPOSTER_OPTIONS}:{})}, serverNow: Date.now(),
       gameState: room.gameState ? projectNightGame(room.game, room.gameState, room.players.map(p => p.id), id) : null },
       you: player ? { playerId: player.id, host: room.hostId === player.id, reconnectToken: player.token, inviteToken: room.inviteToken,
         ...(room.hostId === player.id ? { ...(room.status !== 'playing' ? { content: room.settings.content ?? {} } : {}) } : {}) } : null };

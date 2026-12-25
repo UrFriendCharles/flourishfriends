@@ -28,9 +28,6 @@ test('Spymaster distribution, team captain key isolation, trap loss',()=>{
  let s=createParty('spymaster',p,0,()=>.5);assert.equal(s.key.filter(v=>v==='0').length,9);assert.equal(s.key.filter(v=>v==='1').length,8);assert.equal(projectParty(s,'c').you.key,null);assert.equal(projectParty(s,null).colours.filter(Boolean).length,0);assert.equal(projectParty(s,'a').you.key.length,25);
  s=actParty(s,'a',{type:'clue',value:'Cosmic',count:1});assert.throws(()=>actParty(s,'a',{type:'guess',value:0}));s=actParty(s,'c',{type:'guess',value:s.key.indexOf('trap')});assert.equal(s.phase,'reveal');assert.equal(s.scores.b,1);
 });
-test('Cover Blown role isolation, caught guess and voter scores',()=>{
- let s=createParty('cover-blown',p,0,()=>0);assert.equal(s.undercover,'a');assert.equal(projectParty(s,'a').you.secret,null);assert.equal(projectParty(s,null).you,null);assert.equal(projectParty(s,'b').you.secret,'apple');for(const id of p)s=actParty(s,id,{type:'text',value:'A safe clue'});for(const id of p)s=actParty(s,id,{type:'vote',value:id==='a'?'b':'a'});assert.equal(s.phase,'guess');s=actParty(s,'a',{type:'guess',value:'Apple!'});assert.equal(s.phase,'reveal');assert.deepEqual(s.scores,{a:2,b:2,c:2,d:2});
-});
 test('reducers are immutable and player counts enforced',()=>{
  assert.throws(()=>createParty('quips',['a','b']));const s=createParty('think-alike',p,0);const n=actParty(s,'a',{type:'text',value:'Apple'});assert.equal(s.answers.a,undefined);assert.equal(n.answers.a,'Apple');assert.throws(()=>actParty(s,'stranger',{type:'text',value:'Apple'}));
 });
@@ -43,7 +40,7 @@ test('timeouts move disconnected party phases forward without awarding empty gro
  }
 });
 test('original word bank meets count, uniqueness and character requirements',async()=>{
- const {PARTY_WORDS,PARTY_CONTENT_COUNTS}=await import('./party.ts');assert.equal(PARTY_WORDS.length,400);assert.equal(new Set(PARTY_WORDS).size,400);assert.equal(PARTY_CONTENT_COUNTS.secretWords,200);assert(PARTY_WORDS.every(w=>/^[a-z]+$/.test(w)));
+ const {PARTY_WORDS,PARTY_CONTENT_COUNTS}=await import('./party.ts');assert.equal(PARTY_WORDS.length,400);assert.equal(new Set(PARTY_WORDS).size,400);assert(PARTY_CONTENT_COUNTS.secretWords>=500);assert(PARTY_WORDS.every(w=>/^[a-z]+$/.test(w)));
 });
 test('family content counts and text guard',async()=>{
  const {PARTY_CONTENT_COUNTS:c}=await import('./party.ts');assert.equal(c.quips,200);assert.equal(c.thinkAlike,150);assert.equal(c.scales,100);const s=createParty('think-alike',p,0);assert.throws(()=>actParty(s,'a',{type:'text',value:'shit'}));

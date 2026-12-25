@@ -8,6 +8,7 @@ The 15-game release is shipped. This is an ordered set of proposed follow-ups, n
 |---|---|---|---|
 | Done | Back to School (`/school`) | Implemented December 24, 2026 | See GAME_NIGHT_PROGRESS.md |
 | Done | 25-player rooms for Flag Game, Three Cities and 0.5% Club | Implemented December 25, 2026 | See GAME_NIGHT_PROGRESS.md |
+| Done | Imposter (renamed and extended Cover Blown) | Implemented December 25, 2026 | See GAME_NIGHT_PROGRESS.md |
 | 1 | Performance and interface polish | Proposed; recommended next | Measured improvements, preserved routes and passing relevant regressions |
 | 2 | Content quality and themed packs | Proposed | Reviewed facts, licensing/provenance, family suitability and pack validation tests |
 | 3 | Async challenge convenience | Proposed | Persistent resume/turn experience, expiry/privacy tests and a clear identity model |

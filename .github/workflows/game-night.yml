@@ -44,6 +44,10 @@ jobs:
           CHROMIUM_PATH: /usr/bin/google-chrome
         run: npm run test:night:discussion
       - run: npm run test:night:ultimate-draw
+      - name: Imposter with 25 players on phones and TV
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: npm run test:night:imposter -- http://localhost:8787
       - name: Flag Game and 0.5% Club rooms with 25 players
         run: npm run test:rooms:big
       - name: Back to School with 32 simulated students

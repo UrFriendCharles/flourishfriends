@@ -26,7 +26,7 @@
     "src/school/engine.ts",
     "src/school/content.ts",
     "src/gameNight/boards.ts",
-    "src/gameNight/party.ts",
+    "src/gameNight/party.ts", "src/gameNight/partyText.ts", "src/gameNight/imposter.ts", "src/gameNight/imposterOptions.ts", "src/gameNight/imposterWords.ts",
     "src/gameNight/cards.ts",
     "src/types.ts",
     "src/logic/scoring.ts",

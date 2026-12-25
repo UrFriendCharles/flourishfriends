@@ -160,3 +160,21 @@ test('legacy reachable Ultimate draws recover once without changing board scores
  assert.equal(after.lastActivity,lastActivity);assert.equal(ctx.alarmAt,lastActivity+14*86400000);assert.deepEqual(after.gameState.cells,game.cells);assert.deepEqual(after.gameState.scores,game.scores);
  const ctx2=state(saved);new NightRoom(ctx2,env);await ctx2.ready;assert.equal(saved.get('room').revision,revision+1);
 });
+test('Imposter: host-only settings, 25 seats, and simultaneous votes are all counted',async()=>{
+ const {room,ctx,credentials,host}=await setup('cover-blown',{settings:{imposter:{discussion:0}}});
+ const guests=[];for(let i=1;i<25;i++){const g=socket(ctx);await send(room,g,{type:'hello',role:'player',name:'P'+i});guests.push(g);}
+ const extra=socket(ctx);assert.match((await send(room,extra,{type:'hello',role:'player',name:'Extra'})).message,/full/);
+ assert.equal((await send(room,guests[0],{type:'set-imposter',id:'x',hostKey:credentials.hostKey,imposter:{imposters:2}})).type,'error');
+ assert.equal((await send(room,host,{type:'set-imposter',id:'bad',hostKey:credentials.hostKey,imposter:{imposters:99}})).type,'error');
+ await send(room,host,{type:'set-imposter',id:'ok',hostKey:credentials.hostKey,imposter:{imposters:4,discussion:0}});
+ assert.equal(guests[0].messages.at(-1).snapshot.settings.imposter.imposters,4);
+ await send(room,host,{type:'start',id:'start',hostKey:credentials.hostKey});
+ const all=[host,...guests];let snap=host.messages.at(-1).snapshot;assert.equal(snap.gameState.imposter.count,4);
+ // Every phone answers from the same revision, as in a real room.
+ for(const [i,ws]of all.entries())await send(room,ws,{type:'action',id:'c'+i,revision:snap.revision,action:{type:'text',value:'zzz',stage:snap.gameState.imposter.stage}});
+ snap=host.messages.at(-1).snapshot;assert.equal(snap.gameState.phase,'vote');
+ for(const [i,ws]of all.entries()){const me=ws.messages.at(-1).you.playerId;const target=snap.gameState.candidates.find(p=>p!==me);await send(room,ws,{type:'action',id:'v'+i,revision:snap.revision,action:{type:'vote',targets:[target],stage:snap.gameState.imposter.stage}});}
+ const after=host.messages.at(-1).snapshot.gameState;assert.notEqual(after.imposter.stage,snap.gameState.imposter.stage,'all 25 votes counted');
+ const late=await send(room,host,{type:'action',id:'late',revision:snap.revision,action:{type:'vote',targets:[],stage:snap.gameState.imposter.stage}});assert.match(late.message,/changed/);
+ const playing=await send(room,host,{type:'set-imposter',id:'mid',hostKey:credentials.hostKey,imposter:{}});assert.equal(playing.type,'error');
+});

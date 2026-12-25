@@ -5,7 +5,7 @@ Existing Flag Game/Three Cities/0.5% Club routes, Durable Objects and migrations
 ## Endpoints
 
 - `GET /api/night/games`: `{enabled: string[]}`. `NIGHT_DISABLED_GAMES` is a comma-separated list of game IDs; `*` disables all Game Night games. Existing games are unaffected. Changing the variable through the established Worker deployment workflow disables creation, new connections and moves. It preserves room storage.
-- `POST /api/night/rooms`: `{game,name,async?,settings?}`. Returns `{roomCode,hostKey,inviteToken,playerId,reconnectToken}`. Store credentials only on the creating device. Responses are private and must not be logged or shared. Settings supported by adapters: `bestOf:1|3|5` for Tic-Tac-Toe, `buzzer:boolean` for trivia. The first player is also host.
+- `POST /api/night/rooms`: `{game,name,async?,settings?}`. Returns `{roomCode,hostKey,inviteToken,playerId,reconnectToken}`. Store credentials only on the creating device. Responses are private and must not be logged or shared. Settings supported by adapters: `bestOf:1|3|5` for Tic-Tac-Toe, `buzzer:boolean` for trivia, and `imposter` for Imposter (id `cover-blown`; see below). The first player is also host.
 - `GET /api/night/rooms/:code`: public existence/game/count/status/expiry information.
 - `GET /api/night/rooms/:code/state`: authenticated asynchronous resume snapshot, using `X-Player-Id` and `X-Reconnect-Token`. No open WebSocket is required to retain the room.
 - `WS /ws/night/:code`: state updates and commands. Browser-origin requests must match the Worker request origin. Six-letter codes are normalized uppercase.
@@ -43,7 +43,7 @@ Commands:
 {"type":"set-game","id":"unique-id","hostKey":"...","game":"four-in-a-row","async":true,"settings":{}}
 ```
 
-The room remembers the latest 256 action identifiers scoped to the authenticated player. Repeated identifiers return state without applying twice. Actions require the current revision; stale/illegal/concurrent losing moves fail without mutating game state. Host commands require both the host seat and host key. Round `next` actions also require `hostKey` on the action message. Board `next-round` actions may be submitted by either player. Host `set-game` works in lobby or after completion and retains authenticated seats; it rejects a new game's lower player cap. It does not interrupt a running game.
+The room remembers the latest 256 action identifiers scoped to the authenticated player. Repeated identifiers return state without applying twice. Actions require the current revision (Imposter actions may instead echo `gameState.imposter.stage`, so a full room can answer the same step together); stale/illegal/concurrent losing moves fail without mutating game state. Host commands require both the host seat and host key. Round `next` actions also require `hostKey` on the action message. Board `next-round` actions may be submitted by either player. Host `set-game` works in lobby or after completion and retains authenticated seats; it rejects a new game's lower player cap. It does not interrupt a running game.
 
 ## Persistence and clocks
 
@@ -118,3 +118,14 @@ so a discussion message does not invalidate an otherwise current move. Older
 version-one rooms without a chat field read as an empty history. Messages are
 not logged and expire with their room; players should avoid posting sensitive
 information in this shared discussion.
+
+## Imposter settings
+
+Imposter keeps the original id `cover-blown` so saved rooms and `NIGHT_DISABLED_GAMES` still work. Settings are public to the room:
+`{imposters:1-5|'random', word:'none'|'similar', hint:'none'|'category'|'letter', category:'mix'|<category id>, clues:'typed'|'aloud', discussion:0|1|2|3|5, rounds:1|3|5}`.
+Omitted keys use the defaults in `src/gameNight/imposterOptions.ts`. The host changes them in the lobby or between games with
+`{type:'set-imposter', id, hostKey, imposter}`. Imposters are capped below half the room.
+
+- Phases: `write`, optional `discuss`, `vote` (one `runoff`), `guess`, `reveal`. Host `next` also skips an out-loud speaker or ends discussion; the speaker sends `done`.
+- Votes send `targets` (up to `imposter.picks` player ids). As many top-voted players are accused as there really are imposters.
+- With `word:'similar'`, `you.role` is null for everyone until caught or revealed. With `random`, `imposter.count` is null until the reveal. Points are awarded only at the reveal so scores cannot expose an escapee.
