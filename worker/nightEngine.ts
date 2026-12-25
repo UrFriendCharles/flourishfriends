@@ -1,6 +1,8 @@
 import { createBoardGame, moveBoardGame, projectBoardGame, randomBoardIdentities } from '../src/gameNight/boards';
 import type { BoardGame, BoardState, BoardAction, Seat } from '../src/gameNight/boards';
 import { createParty, actParty, projectParty, expireParty, validatePartyContent } from '../src/gameNight/party';
+import { imposterStage } from '../src/gameNight/imposter';
+import { validateImposterOptions, type ImposterOptions } from '../src/gameNight/imposterOptions';
 import type { PartyGame, PartyState, PartyAction } from '../src/gameNight/party';
 import { createCards, actCards, projectCards } from '../src/gameNight/cards';
 import type { CardGame, CardState, CardAction } from '../src/gameNight/cards';
@@ -10,7 +12,7 @@ const cards = new Set(['poker','blackjack','cheat','bust-or-stay']);
 export function validateNightSettings(game:string, value:unknown):Record<string,unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Settings must be an object.');
   const input=value as Record<string,unknown>, settings:Record<string,unknown>={};
-  for (const key of Object.keys(input)) if (!['bestOf','buzzer','expiryDays','content'].includes(key)) throw Error('Unknown setting: '+key);
+  for (const key of Object.keys(input)) if (!['bestOf','buzzer','expiryDays','content','imposter'].includes(key)) throw Error('Unknown setting: '+key);
   if (input.bestOf !== undefined) {
     if (![1,3,5].includes(input.bestOf as number)) throw Error('Series must be best of 1, 3 or 5.');
     settings.bestOf=input.bestOf;
@@ -22,6 +24,10 @@ export function validateNightSettings(game:string, value:unknown):Record<string,
   if (input.expiryDays !== undefined) {
     if (typeof input.expiryDays !== 'number' || !Number.isInteger(input.expiryDays) || input.expiryDays<1 || input.expiryDays>30) throw Error('Challenge expiry must be 1–30 whole days.');
     settings.expiryDays=input.expiryDays;
+  }
+  if (input.imposter !== undefined) {
+    if (game !== 'cover-blown') throw Error('Imposter settings are for Imposter only.');
+    settings.imposter=validateImposterOptions(input.imposter);
   }
   if (input.content !== undefined) {
     if (boards.has(game) || cards.has(game)) throw Error('Custom content is available for party games only.');
@@ -37,7 +43,12 @@ export function createNightGame(game:string, players:string[], settings:Record<s
     ...(game === 'who-is-it' ? { identities: randomBoardIdentities() } : {}),
   });
   if (cards.has(game)) return createCards(game as CardGame, players, random);
-  return createParty(game as PartyGame, players, now, random, { buzzer: settings.buzzer === true, content: settings.content as PartyState['content'] });
+  return createParty(game as PartyGame, players, now, random, { buzzer: settings.buzzer === true, content: settings.content as PartyState['content'], imposter: settings.imposter as ImposterOptions | undefined });
+}
+/** With a full room, votes and clues arrive together. A move naming the step it answers is not stale
+ * just because someone else answered the same step first; the reducer still allows one per player. */
+export function sameNightStep(game:string, state:unknown, action:Record<string,unknown>):boolean {
+  return game === 'cover-blown' && !!state && typeof action.stage === 'string' && action.stage === imposterStage(state as PartyState);
 }
 export function actNightGame(game:string, state:unknown, players:string[], id:string, action:Record<string,unknown>, now:number):unknown {
   if (boards.has(game)) return moveBoardGame(state as BoardState, players.indexOf(id) as Seat, action as BoardAction,

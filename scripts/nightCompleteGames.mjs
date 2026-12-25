@@ -29,9 +29,10 @@ async function play(game,count){const response=await fetch(`${base}/api/night/ro
    const captain=players[s.team];if(phase==='clue')await act(captain,{type:'clue',value:'friendly',count:1});else {const operative=players.find((p,i)=>i>=2&&i%2===s.team);const trap=captain.s.gameState.you.key.indexOf('trap');await act(operative,{type:'guess',value:trap});}continue;
   }
   if(game==='cover-blown'){
-   const undercover=players.find(p=>p.s.gameState.you.role==='undercover');if(phase==='write'){const p=players.find(p=>!s.answered.includes(p.you.playerId));await act(p,{type:'text',value:`Friendly clue ${moves}`});}
-   else if(phase==='vote'){const p=players.find(p=>p.s.gameState.you.canVote);assert.ok(p,'unvoted player');await act(p,{type:'vote',value:p===undercover?players.find(p=>p!==undercover).you.playerId:undercover.you.playerId});}
-   else await act(undercover,{type:'guess',value:players.find(p=>p!==undercover).s.gameState.you.secret});continue;
+   const imposter=players.find(p=>p.s.gameState.you.role==='imposter');if(phase==='write'){const p=players.find(p=>!s.answered.includes(p.you.playerId));await act(p,{type:'text',value:`Friendly clue ${moves}`});}
+   else if(phase==='discuss')await act(host,{type:'next'});
+   else if(phase==='vote'){const p=players.find(p=>p.s.gameState.you.canVote);assert.ok(p,'unvoted player');await act(p,{type:'vote',value:p===imposter?players.find(p=>p!==imposter).you.playerId:imposter.you.playerId});}
+   else await act(imposter,{type:'guess',value:players.find(p=>p!==imposter).s.gameState.you.secret});continue;
   }
   if(game==='poker'){const p=byId(s.turn);const self=s.players.find(p=>p.id===s.turn);await act(p,{type:s.currentBet>self.street?'call':'check'});continue;}
   if(game==='blackjack'){if(phase==='betting'){const p=players.find(p=>s.bets[p.you.playerId]===undefined&&s.players.find(q=>q.id===p.you.playerId).chips>=2);await act(p,{type:'bet',amount:2});}else await act(byId(s.turn),{type:'stand'});continue;}

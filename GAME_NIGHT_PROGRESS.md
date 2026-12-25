@@ -14,7 +14,7 @@ All 15 approved games are implemented and enabled at https://flourishfriends.com
 | Think Alike | ✓ | ✓ | Host answer merging | ✓ |
 | Colour Clues | ✓ | ✓ | Two clue phases | ✓ |
 | Spymaster | ✓ | ✓ | Private captain key | ✓ |
-| Cover Blown | ✓ | ✓ | Private role and runoff | ✓ |
+| Imposter (formerly Cover Blown) | ✓ | ✓ | Private role and runoff; see December 25 update | Original version only |
 | Poker | ✓ | ✓ | Side pots, split pots, short all-ins | ✓ |
 | Blackjack | ✓ | ✓ | Solo automated dealer | ✓ |
 | Cheat | ✓ | ✓ | Server challenge window | ✓ |
@@ -37,7 +37,7 @@ All 15 approved games are implemented and enabled at https://flourishfriends.com
 
 ## Content and third-party resources
 
-Original packs contain 500 trivia questions, 200 Quips prompts, 100 scales, 150 Think Alike prompts, 400 team words, 200 secret words and 24 structured characters. Candidate license audits and reuse decisions are in THIRD_PARTY_NOTICES.md, docs/game-night-license-audit.json and the engine contracts. No new production dependencies or external runtime content services were added. Playwright-core is pinned for development verification.
+Original packs contain 500 trivia questions, 200 Quips prompts, 100 scales, 150 Think Alike prompts, 400 team words, 532 Imposter words in 12 categories and 24 structured characters. Candidate license audits and reuse decisions are in THIRD_PARTY_NOTICES.md, docs/game-night-license-audit.json and the engine contracts. No new production dependencies or external runtime content services were added. Playwright-core is pinned for development verification.
 
 ## Test evidence
 
@@ -90,3 +90,13 @@ Requested by the owner: raise the player limit to 25 for every game outside Game
 - Each seat has its own color (`src/logic/playerColors.ts`). Above 10 players the TV and host screens use a wider, denser, multi-column layout (`src/logic/crowdLayout.ts`); smaller parties look as before.
 - Tests: 77 unit tests, type checking, build and lint pass (existing Fast Refresh and bundle-size warnings remain). `npm run test:rooms:big` seats 25 simulated phones in each room type, refuses the 26th, reconnects a player to a full room and plays through to the results; it also runs in CI. The Three Cities, Club, Club Head to Head and Back to School smoke suites pass locally. In Chromium at 1920x1080 every full-room TV screen checked fits without scrolling; the host's controls can need a short scroll on a 1280x800 laptop. No physical-device testing was done.
 - Next: none for this change; the roadmap's recommended task is unchanged.
+
+## Imposter (December 25, 2026)
+
+Requested by the owner: Cover Blown is renamed Imposter and extended.
+
+- 3-25 players; 1-5 imposters or a surprise number; no word or a different word; no hint, category, or category plus first letter; 12 word categories; typed or out-loud clues; discussion timer; 1, 3 or 5 rounds. Settings are on the setup screen and in the lobby.
+- Code: `src/gameNight/imposter.ts` (rules, projection), `imposterOptions.ts`, `imposterWords.ts` (original pairs), `ImposterGame.tsx`. The id stays `cover-blown`; no binding, migration or schema-version change, and rooms saved mid-game by the previous release keep playing.
+- Moves can name the step they answer, so simultaneous answers in a full room are not rejected as stale. The clue check no longer confirms the secret word to an imposter who types it.
+- Tests: 88 unit tests, type checking, build and lint pass (existing warnings remain). `npm run test:night:imposter` plays a 25-player room on two phones and a TV in Chromium and runs in CI. Integration, complete-game, browser and surface suites pass locally. No physical-device testing was done.
+- Limitation: a full typed-clue room needs a short scroll on a 1080p TV during discussion. Next: verify on production after merge; the roadmap's recommended task is unchanged.
