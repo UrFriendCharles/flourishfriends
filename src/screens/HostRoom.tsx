@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRoomSocket } from "../hooks/useRoomSocket";
 import { countryById } from "../data/countries";
 import { HINT_GUESS_BONUS } from "../logic/roomProtocol";
+import { crowdList, isCrowd } from "../logic/crowdLayout";
 import { CHOICE_LETTERS, RoomFinalStandings, RoomTimerBar } from "../components/RoomBits";
 import { QrCode } from "../components/QrCode";
 import { FactStrip } from "../components/FactStrip";
@@ -53,8 +54,10 @@ export function HostRoom({ roomCode, hostKey, onExit }: Props) {
   const origin = window.location.origin.replace(/^https?:\/\//, "");
   const joinUrl = `${window.location.origin}/join/${roomCode}`;
 
+  const crowded = isCrowd(snapshot?.players.length ?? 0);
+
   const shell = (children: React.ReactNode) => (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 py-6 md:max-w-4xl md:px-8">
+    <div className={`mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-5 py-6 md:px-8 ${crowded ? "md:max-w-7xl" : "md:max-w-4xl"}`}>
       <div className="flex items-center justify-between text-xs font-bold text-slate-400 md:text-sm">
         <span>🌍 Flourish Friends Flag Quiz</span>
         <span>
@@ -140,7 +143,7 @@ export function HostRoom({ roomCode, hostKey, onExit }: Props) {
             snapshot.players.map((p) => (
               <span
                 key={p.id}
-                className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 font-bold animate-pop-in md:px-5 md:py-2.5 md:text-xl"
+                className={`flex items-center gap-2 rounded-full border border-white/15 bg-white/5 font-bold animate-pop-in ${crowded ? "px-3 py-1.5 text-sm md:text-base" : "px-4 py-2 md:px-5 md:py-2.5 md:text-xl"}`}
               >
                 <span className="h-3 w-3 rounded-full" style={{ backgroundColor: p.color }} />
                 {p.name}
@@ -272,13 +275,13 @@ export function HostRoom({ roomCode, hostKey, onExit }: Props) {
           ) : null}
         </div>
         {country && <FactStrip place={country} large />}
-        <div className="mx-auto w-full max-w-xl space-y-2">
+        <div className={crowded ? `w-full ${crowdList(snapshot.players.length, "")}` : "mx-auto w-full max-w-xl space-y-2"}>
           {[...snapshot.players]
             .sort((a, b) => b.score - a.score)
             .map((p, i) => (
               <div
                 key={p.id}
-                className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 md:px-5 md:py-3 md:text-xl"
+                className={`flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 ${crowded ? "px-3 py-1.5" : "px-4 py-2.5 md:px-5 md:py-3 md:text-xl"}`}
               >
                 <span className="w-5 text-center font-black text-slate-400">{i + 1}</span>
                 <span className="h-3 w-3 rounded-full" style={{ backgroundColor: p.color }} />
@@ -372,9 +375,9 @@ export function HostRoom({ roomCode, hostKey, onExit }: Props) {
   const maxHints = Math.max(0, ...snapshot.players.map((p) => p.totalHints ?? 0));
   const correctGuessers = snapshot.players.filter((p) => p.guessCorrect).map((p) => p.name);
   return shell(
-    <div className="mx-auto my-auto w-full max-w-xl">
+    <div className={`mx-auto my-auto w-full ${crowded ? "" : "max-w-xl"}`}>
       <div className="text-center animate-pop-in">
-        <div className="text-7xl">🏆</div>
+        <div className={crowded ? "text-5xl" : "text-7xl"}>🏆</div>
         <h1 className="mt-2 text-4xl font-black winner-shimmer">Final Scores</h1>
       </div>
       {biggest.length > 0 && (
@@ -393,7 +396,7 @@ export function HostRoom({ roomCode, hostKey, onExit }: Props) {
         </div>
       )}
       <div className="mt-6">
-        <RoomFinalStandings players={snapshot.players} />
+        <RoomFinalStandings wide players={snapshot.players} />
       </div>
       <p className="mt-4 text-center text-xs text-slate-400 md:text-sm">
         Players can share their scores from their phones.

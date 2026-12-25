@@ -18,7 +18,7 @@ export const FINAL_TIER: ClubTier = 0.5;
 /** The 0.5% round is index 10; the 5% semifinal is index 9. */
 export const FINAL_ROUND_INDEX = CLUB_ROUND_COUNT - 1;
 
-export const MAX_CLUB_PLAYERS = 10;
+export const MAX_CLUB_PLAYERS = 25;
 /** Head-to-head rooms are exactly two phones and have no host. */
 export const CLUB_H2H_PLAYERS = 2;
 /** Head to head: pause once both phones are in, then how long each reveal stays up. */
@@ -32,19 +32,6 @@ export const FINAL_INTRO_SECONDS = 7;
 
 export const CLUB_TIMER_CHOICES = [15, 20, 30, 45, 60] as const;
 export const CLUB_PASS_CHOICES = [0, 1, 2] as const;
-
-export const CLUB_PLAYER_COLORS = [
-  "#38bdf8", // sky
-  "#fb7185", // rose
-  "#4ade80", // green
-  "#facc15", // yellow
-  "#c084fc", // purple
-  "#fb923c", // orange
-  "#2dd4bf", // teal
-  "#f472b6", // pink
-  "#a3e635", // lime
-  "#60a5fa", // blue
-];
 
 /** "survival" = Classic Survival, "highscore" = Unlimited Pass / High Score. */
 export type ClubMode = "survival" | "highscore";

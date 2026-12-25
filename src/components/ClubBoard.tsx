@@ -4,6 +4,7 @@ import {
   MAX_CLUB_PLAYERS,
   type ClubSnapshot,
 } from "../logic/clubProtocol";
+import { isCrowd } from "../logic/crowdLayout";
 import { QrCode } from "./QrCode";
 import {
   CLUB_CHOICE_LETTERS,
@@ -341,8 +342,9 @@ export function ClubBoard({ snapshot, clockOffset, joinUrl }: Props) {
                 )}
 
                 {!survival && (
-                  <div className="mx-auto w-full max-w-xl">
+                  <div className={`mx-auto w-full ${isCrowd(snapshot.players.length) ? "" : "max-w-xl"}`}>
                     <ClubStandings
+                      wide
                       players={snapshot.players}
                       winnerIds={[]}
                       showScores
@@ -360,7 +362,7 @@ export function ClubBoard({ snapshot, clockOffset, joinUrl }: Props) {
   // ended
   const winners = snapshot.players.filter((p) => (snapshot.winnerIds ?? []).includes(p.id));
   return (
-    <div className="mx-auto my-auto w-full max-w-2xl">
+    <div className={`mx-auto my-auto w-full ${isCrowd(snapshot.players.length) ? "max-w-5xl" : "max-w-2xl"}`}>
       {survival ? (
         winners.length > 0 ? (
           <div className="text-center animate-pop-in">
@@ -394,6 +396,7 @@ export function ClubBoard({ snapshot, clockOffset, joinUrl }: Props) {
 
       <div className="mt-6">
         <ClubStandings
+          wide
           players={snapshot.players}
           winnerIds={snapshot.winnerIds ?? []}
           showScores={!survival}

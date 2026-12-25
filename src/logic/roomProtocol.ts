@@ -8,7 +8,7 @@ import type { Collection, Difficulty, GameSettings, Question } from "../types";
 // "guessing" = end-game round: players guess who used the most hints
 export type RoomStatus = "lobby" | "question" | "reveal" | "guessing" | "ended";
 
-export const MAX_ROOM_PLAYERS = 8;
+export const MAX_ROOM_PLAYERS = 25;
 /** Head-to-head rooms are exactly two phones. */
 export const HEAD_TO_HEAD_PLAYERS = 2;
 /** Head to head: "3-2-1" before the first flag, and how long each reveal stays up. */
@@ -19,17 +19,6 @@ export const HINT_GUESS_BONUS = 100;
 export const ROOM_CODE_LENGTH = 4;
 // no I/L/O — too easy to misread on a TV across the room
 export const ROOM_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ";
-
-export const ROOM_PLAYER_COLORS = [
-  "#38bdf8", // sky
-  "#fb7185", // rose
-  "#4ade80", // green
-  "#facc15", // yellow
-  "#c084fc", // purple
-  "#fb923c", // orange
-  "#2dd4bf", // teal
-  "#f472b6", // pink
-];
 
 export interface RoomPlayerView {
   id: string;

@@ -1,3 +1,4 @@
+import { crowdList, isCrowd } from "../logic/crowdLayout";
 import { useEffect, useState } from "react";
 import type { ClubPlayerView, ClubTier, ClubVisual } from "../logic/clubProtocol";
 import { CLUB_VISUALS } from "../data/clubVisuals";
@@ -158,7 +159,9 @@ export function ClubPlayerChips({
       {players.map((p) => (
         <span
           key={p.id}
-          className={`flex items-center gap-2 rounded-full border px-4 py-2 font-bold animate-pop-in md:px-5 md:py-2.5 md:text-xl ${
+          className={`flex items-center gap-2 rounded-full border font-bold animate-pop-in ${
+            isCrowd(players.length) ? "px-3 py-1.5 text-sm md:text-base" : "px-4 py-2 md:px-5 md:py-2.5 md:text-xl"
+          } ${
             showStatus && !p.winnerEligible
               ? "border-white/10 bg-white/5 text-slate-400"
               : "border-white/15 bg-white/5"
@@ -179,11 +182,14 @@ export function ClubStandings({
   players,
   winnerIds,
   highlightId,
+  wide,
   showScores,
 }: {
   players: ClubPlayerView[];
   winnerIds: string[];
   highlightId?: string;
+  /** big screen: spread a crowd over several columns */
+  wide?: boolean;
   showScores: boolean;
 }) {
   const sorted = [...players].sort(
@@ -193,13 +199,13 @@ export function ClubStandings({
       b.survivedRounds - a.survivedRounds
   );
   return (
-    <div className="space-y-2">
+    <div className={wide ? crowdList(players.length, "space-y-2") : "space-y-2"}>
       {sorted.map((p) => {
         const won = winnerIds.includes(p.id);
         return (
           <div
             key={p.id}
-            className={`flex items-center gap-3 rounded-2xl border p-3.5 ${
+            className={`flex items-center gap-3 rounded-2xl border ${wide && isCrowd(players.length) ? "px-3 py-1.5" : "p-3.5"} ${
               won
                 ? "border-gold-400/70 bg-gold-500/10"
                 : p.id === highlightId

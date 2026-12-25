@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { RoomPlayerView } from "../logic/roomProtocol";
+import { crowdList, isCrowd } from "../logic/crowdLayout";
 
 export const CHOICE_LETTERS = ["A", "B", "C", "D", "E", "F"];
 
@@ -84,17 +85,20 @@ export function RoomLeaderboard({
 export function RoomFinalStandings({
   players,
   highlightId,
+  wide,
 }: {
   players: RoomPlayerView[];
   highlightId?: string;
+  /** big screen: spread a crowd over several columns */
+  wide?: boolean;
 }) {
   const sorted = [...players].sort((a, b) => b.score - a.score);
   return (
-    <div className="space-y-2">
+    <div className={wide ? crowdList(players.length, "space-y-2") : "space-y-2"}>
       {sorted.map((p, i) => (
         <div
           key={p.id}
-          className={`flex items-center gap-3 rounded-2xl border p-3.5 ${
+          className={`flex items-center gap-3 rounded-2xl border ${wide && isCrowd(players.length) ? "px-3 py-1.5" : "p-3.5"} ${
             i === 0
               ? "border-gold-400/70 bg-gold-500/10"
               : p.id === highlightId
