@@ -44,6 +44,16 @@ jobs:
           CHROMIUM_PATH: /usr/bin/google-chrome
         run: npm run test:night:discussion
       - run: npm run test:night:ultimate-draw
+      # Both suites create about 15 rooms; let the per-address limit reset first.
+      - run: sleep 60
+      - name: Every game with a host that does not play
+        run: npm run test:night:complete -- http://localhost:8787 --hosted
+      - run: sleep 60
+      - name: Host screen on a laptop never shows secrets
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: npm run test:night:host -- http://localhost:8787
+      - run: sleep 60
       - name: Imposter with 25 players on phones and TV
         env:
           CHROMIUM_PATH: /usr/bin/google-chrome

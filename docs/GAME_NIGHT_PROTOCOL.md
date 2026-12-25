@@ -129,3 +129,9 @@ Omitted keys use the defaults in `src/gameNight/imposterOptions.ts`. The host ch
 - Phases: `write`, optional `discuss`, `vote` (one `runoff`), `guess`, `reveal`. Host `next` also skips an out-loud speaker or ends discussion; the speaker sends `done`.
 - Votes send `targets` (up to `imposter.picks` player ids). As many top-voted players are accused as there really are imposters.
 - With `word:'similar'`, `you.role` is null for everyone until caught or revealed. With `random`, `imposter.count` is null until the reveal. Points are awarded only at the reveal so scores cannot expose an escapee.
+
+## Hosting without playing
+
+`POST /api/night/rooms` with `hosting:true` creates a room with no seats and returns `{roomCode,hostKey,inviteToken,hosting:true}`. The creator connects with
+`{type:'hello',role:'host',hostKey}` and receives the same public projection as a TV display plus host metadata, never a player's `gameState.you`. It can run every host
+command and the `next`, `next-round` and `merge` actions, but cannot take a turn, vote or chat. Asynchronous challenges require a playing creator. Rooms without the stored `hosting` flag behave as before.
