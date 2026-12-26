@@ -109,3 +109,11 @@ Requested by the owner after playing Imposter with a laptop mirrored to a TV, wh
 - Server-enforced in `worker/nightRoom.ts` (`role:'host'`, optional stored `hosting` flag; no schema, binding or migration change). Existing rooms are unaffected.
 - Tests: 89 unit tests, type checking, build and lint pass. `npm run test:night:complete -- <url> --hosted` plays the games to the end and checks that the host's state equals the TV's at every step; `npm run test:night:host` checks the laptop screen in all 15 games. Both run in CI. No physical-device testing was done.
 - Next: verify on production after merge; the roadmap's recommended task is unchanged.
+
+## Back to School: clearer own-pace feedback (December 26, 2026)
+
+Reported by the owner: a player with 7 × 10 = 70 typed in saw "Missed that one". Marking was correct; the message was about the previous question but sat above the next one.
+
+- Own-pace feedback now names the answer it is about, for example "✗ Last one: 6 × 8 = 46" (`lastMark` in `src/school/engine.ts`). The correct answer stays hidden until grades, because classmates share the same questions. No server, scoring or storage change.
+- Tests: 91 unit tests (every fact from 1 × 1 to 12 × 12 is checked against every whole number 0-150), type checking, build and lint pass (existing warnings remain). `npm run test:school:browser` passes locally and now checks the feedback on three simulated phones. No physical-device testing was done.
+- Next: verify on production after merge; the roadmap's recommended task is unchanged.
