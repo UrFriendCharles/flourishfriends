@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PRESETS, SUBJECTS, advance, buildGuess, buildQuestions, cleanProfile, cleanSettings, defaultSettings, endDay, everyoneDone, grade, letter, matchesState, matchesText, newRoom, overrideAnswer, parseMath, parseWords, project, reportCards, startDay, submit, togglePause } from './engine.ts';
+import { PRESETS, SUBJECTS, advance, buildGuess, buildQuestions, cleanProfile, cleanSettings, defaultSettings, endDay, everyoneDone, grade, lastMark, letter, matchesState, matchesText, newRoom, overrideAnswer, parseMath, parseWords, project, reportCards, startDay, submit, togglePause } from './engine.ts';
 import { CELL_PARTS, CLOUDS, FILL_TASKS, SCIENCE_BANK, SPELLING, STATES, STATE_ALIASES } from './content.ts';
 import { MAP_STATES } from './usMap.ts';
 
@@ -24,6 +24,14 @@ test('state names accept abbreviations and typos but never another state', () =>
 });
 test('multiplication: right count, in range, correctly keyed', () => {
   for (const difficulty of ['easy', 'medium', 'hard', 'mixed']) { const qs = buildQuestions(room(only('math', { count: 100 }, { difficulty })), 'math', [], Math.random); assert.equal(qs.length, 100); assert.equal(new Set(qs.map(q => q.id)).size, 100); for (const q of qs) { const [a, b] = q.prompt.split(' × ').map(Number); assert.ok(a >= 1 && a <= 12 && b >= 1 && b <= 12); assert.equal(grade(q, String(a * b)), 1); assert.equal(grade(q, String(a * b + 1)), 0); } }
+});
+test('every times-table fact is marked correctly', () => {
+  for (let a = 1; a <= 12; a++) for (let b = 1; b <= 12; b++) { const q = { kind: 'number', prompt: `${a} × ${b}`, answer: String(a * b) }; for (let n = 0; n <= 150; n++) assert.equal(grade(q, String(n)), n === a * b ? 1 : 0, `${q.prompt} = ${n}`); }
+});
+test('own-pace feedback names the answer it is about', () => {
+  assert.equal(lastMark({ kind: 'number', prompt: '6 × 8' }, { v: '46', s: 0 }), '✗ Last one: 6 × 8 = 46'); assert.equal(lastMark({ kind: 'number', prompt: '7 × 10' }, { v: '70', s: 1 }), '✓ Last one: 7 × 10 = 70');
+  assert.equal(lastMark({ kind: 'number', prompt: 'How many slices?' }, { v: '8', s: 1 }), '✓ Last one: “8”'); assert.equal(lastMark({ kind: 'map', prompt: 'Name this state' }, { v: 'Ohio', s: 0 }), '✗ Last one: “Ohio”');
+  assert.equal(lastMark({ kind: 'maptap', prompt: 'Tap Iowa' }, { v: 'oh', s: 0 }), '✗ Last one: “Ohio”'); assert.equal(lastMark({ kind: 'fill', prompt: 'Planets' }, { v: { 1: 'Mars' }, s: 0.5 }), '½ Last one: partly right');
 });
 test('spelling is exact apart from case and curly quotes; custom words come first', () => {
   const r = room(only('spelling', { count: 5 })); r.customWords = parseWords('gratuity | A gratuity tip | Pay the gratuity.\n\nbrunch');

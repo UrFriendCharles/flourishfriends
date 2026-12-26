@@ -121,6 +121,14 @@ export function grade(q: Question, v: AnswerValue): number {
   return v === q.answer ? 1 : 0;
 }
 
+/** Own-pace feedback appears above the next question, so it always names the answer it is about. */
+export function lastMark(q: Pick<Question, 'kind' | 'prompt'>, a: { v: AnswerValue; s: number }): string {
+  const icon = a.s === 1 ? '✓' : a.s > 0 ? '½' : '✗';
+  if (typeof a.v !== 'string') return `${icon} Last one: ${a.s === 1 ? 'correct' : a.s > 0 ? 'partly right' : 'missed'}`;
+  const said = q.kind === 'number' && /^\d+ × \d+$/.test(q.prompt) ? `${q.prompt} = ${a.v}` : `“${q.kind === 'maptap' ? STATES[a.v] ?? a.v : a.v}”`;
+  return `${icon} Last one: ${said}`;
+}
+
 // ---------- question building ----------
 const levels = (d: Settings['difficulty']): Level[] => d === 'mixed' ? ['easy', 'medium', 'hard'] : [d];
 export function buildQuestions(room: Room, id: SubjectId, students: Student[], rand: Rand): Question[] {

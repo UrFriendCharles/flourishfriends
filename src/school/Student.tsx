@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { PROFILE_FIELDS, subjectInfo, type AnswerValue, type Profile, type View } from './engine';
+import { PROFILE_FIELDS, lastMark, subjectInfo, type AnswerValue, type Profile, type View } from './engine';
 import { STATES } from './content';
 import { Face, UsMap } from './art';
 import { AnswerPad } from './inputs';
@@ -71,8 +71,8 @@ function Exam({ school, view, left }: { school: School; view: View; left: number
   const submit = (v: AnswerValue) => { if (!q) return; school.answer(q.id, v); setLocal(l => ({ ...l, [q.id]: true })); setLast(q.id); };
   useLastSecond(left, view.paused, () => { if (q && draft.current) submit(draft.current); });
   const fills: Record<string, string> = {}; for (const x of questions) { const a = answers[x.id]; if (!a) continue; if (x.art && x.art in STATES) fills[x.art] = a.s === 1 ? '#4ade80' : '#f87171'; else if (x.kind === 'maptap' && a.s === 1) fills[String(a.v)] = '#4ade80'; }
-  const mark = last && answers[last];
-  return <div className="sc-paper"><div className="sc-progress"><i style={{ width: `${done / questions.length * 100}%` }} /></div><div className="sc-examline"><span>{done} of {questions.length} done</span><b role="status" className={mark ? (mark.s === 1 ? 'ok' : 'no') : ''}>{mark ? (mark.s === 1 ? '✓ Correct' : mark.s > 0 ? 'Partly right' : '✗ Missed that one') : ''}</b></div>
+  const mark = last && answers[last]; const lastQ = questions.find(x => x.id === last);
+  return <div className="sc-paper"><div className="sc-progress"><i style={{ width: `${done / questions.length * 100}%` }} /></div><div className="sc-examline"><span>{done} of {questions.length} done</span><b role="status" className={mark ? (mark.s === 1 ? 'ok' : 'no') : ''}>{mark && lastQ ? lastMark(lastQ, mark) : ''}</b></div>
     {q ? <><AnswerPad q={q} view={view} onAnswer={submit} draft={draft} fills={fills} />{open.length > 1 && <button className="sc-skip" onClick={() => setSkipped(s => [...s.filter(id => id !== q.id), q.id])}>Skip for now →</button>}</>
       : <div className="center"><div className="sc-huge">🏁</div><h1>Pencils down!</h1><p>You finished. Try to look smug.</p></div>}</div>;
 }
